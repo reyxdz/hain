@@ -1,0 +1,20 @@
+{
+  "name": "hain",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "check": "biome check . && tsc && pnpm test && knip",
+    "test": "node --test \"packages/**/*.test.ts\" \"tests/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/node": "^22.20.8",
+    "knip": "^6.59.0",
+    "typescript": "^7.1.2"
+  }
+}
