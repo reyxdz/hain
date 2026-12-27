@@ -93,7 +93,7 @@ export function ItemForm({ item, chosen: before, onSave }: Props) {
             onChange={(event) => setNote(event.target.value)}
             maxLength={200}
             rows={2}
-            placeholder="Less sugar, please"
+            placeholder="Anything we should know?"
             className="mt-2 block w-full resize-none rounded-2xl bg-ground p-4 font-normal placeholder:text-soft"
           />
         </label>
