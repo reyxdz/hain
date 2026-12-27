@@ -27,7 +27,7 @@ export function StaffShell({ problem, children }: Props) {
     <div className="min-h-dvh bg-ground text-ink">
       <header className="flex flex-wrap items-center gap-x-6 gap-y-3 bg-surface px-5 py-3">
         <HainLogo className="text-2xl" />
-        <p className="flex-1 truncate text-soft">{restaurant.name}</p>
+        <p className="grow truncate text-soft">{restaurant.name}</p>
         {role !== "kitchen" && (
           <nav
             aria-label="Screens"
