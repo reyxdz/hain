@@ -10,6 +10,7 @@ Every table that holds restaurant data has a required `restaurant_id`. The datab
 
 - A `memberships` row links a login to a restaurant with one role: `owner`, `cashier` or `kitchen`.
 - Row Level Security is on for every table. Staff can only reach rows where they have a membership.
+- Staff screens talk to the database directly with the staff member's own login, so these rules always apply.
 - Live order updates follow the same security rules.
 
 | Can do                                | Owner | Cashier | Kitchen |

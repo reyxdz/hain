@@ -2,7 +2,7 @@
 
 import { formatPeso, type OrderRequestItem } from "@hain/core";
 import { useRef, useState } from "react";
-import { Sheet } from "@/components/ui/sheet";
+import { Sheet, useSheet } from "@/components/ui/sheet";
 import type { MenuCategory, MenuEntry } from "@/server/services/restaurants";
 import { CartSheet } from "./cart-sheet";
 import { CategoryTabs } from "./category-tabs";
@@ -27,10 +27,8 @@ export function Menu({
   acceptsOnlinePayment,
 }: Props) {
   const cart = useCart(tableCode);
-  const [openSheet, setOpenSheet] = useState<"item" | "cart" | null>(null);
-  // Kept after closing, so the sheet is not empty while it slides away.
-  const [item, setItem] = useState<MenuEntry | null>(null);
-  const [openCount, setOpenCount] = useState(0);
+  const itemSheet = useSheet<MenuEntry>();
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const cartButton = useRef<HTMLButtonElement>(null);
 
   const { lines, count, totalCentavos } = priceCart(
@@ -38,15 +36,9 @@ export function Menu({
     cart.items,
   );
 
-  function chooseItem(entry: MenuEntry) {
-    setItem(entry);
-    setOpenCount(openCount + 1);
-    setOpenSheet("item");
-  }
-
   function addItem(added: OrderRequestItem, photo: HTMLElement | null) {
     cart.setItems([...cart.items, added]);
-    setOpenSheet(null);
+    itemSheet.close();
     // Wait for the cart button to appear when this is the first item.
     requestAnimationFrame(() => flyToCart(photo, cartButton.current));
   }
@@ -73,7 +65,7 @@ export function Menu({
                   <button
                     type="button"
                     disabled={entry.isSoldOut}
-                    onClick={() => chooseItem(entry)}
+                    onClick={() => itemSheet.open(entry)}
                     className="flex w-full items-center gap-4 border-b border-line py-4 text-left transition-transform duration-150 active:scale-[0.98]"
                   >
                     <span className="min-w-0 flex-1">
@@ -102,7 +94,7 @@ export function Menu({
           <button
             ref={cartButton}
             type="button"
-            onClick={() => setOpenSheet("cart")}
+            onClick={() => setIsCartOpen(true)}
             className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-accent px-4 text-lg font-semibold text-on-accent shadow-xl transition-transform duration-150 active:scale-[0.97]"
           >
             <span
@@ -118,15 +110,15 @@ export function Menu({
       )}
 
       <Sheet
-        label={item?.name ?? "Item"}
-        isOpen={openSheet === "item"}
-        onClose={() => setOpenSheet(null)}
+        label={itemSheet.value?.name ?? "Item"}
+        isOpen={itemSheet.isOpen}
+        onClose={itemSheet.close}
       >
-        {item && <ItemForm key={openCount} item={item} onAdd={addItem} />}
+        {itemSheet.value && <ItemForm key={itemSheet.key} item={itemSheet.value} onAdd={addItem} />}
       </Sheet>
       <CartSheet
-        isOpen={openSheet === "cart" && count > 0}
-        onClose={() => setOpenSheet(null)}
+        isOpen={isCartOpen && count > 0}
+        onClose={() => setIsCartOpen(false)}
         cart={cart}
         lines={lines}
         totalCentavos={totalCentavos}

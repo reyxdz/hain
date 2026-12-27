@@ -2,6 +2,7 @@ import { formatPeso } from "@hain/core";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { orderNumber } from "@/components/order-number";
 import { buttonClass } from "@/components/ui/button";
 import { AutoRefresh } from "@/features/orders/auto-refresh";
 import { orderMessage } from "@/features/orders/order-message";
@@ -34,7 +35,7 @@ export default async function OrderPage({ params }: PageProps<"/r/[slug]/orders/
         </p>
         <div key={order.status} className="animate-rise" aria-live="polite">
           <p className="mt-8 text-8xl font-semibold tracking-tighter tabular-nums">
-            {String(order.number).padStart(3, "0")}
+            {orderNumber(order.number)}
           </p>
           <h1 className="mt-4 text-3xl font-semibold tracking-tight">{title}</h1>
           <p className="mt-2 text-lg">{detail}</p>
@@ -79,6 +80,12 @@ export default async function OrderPage({ params }: PageProps<"/r/[slug]/orders/
             </li>
           ))}
         </ul>
+        {order.discount_centavos > 0 && (
+          <p className="flex justify-between pt-4 text-lg">
+            Senior or PWD discount
+            <span className="tabular-nums">−{formatPeso(order.discount_centavos)}</span>
+          </p>
+        )}
         <p className="flex justify-between py-4 text-xl font-semibold">
           Total <span className="tabular-nums">{formatPeso(order.total_centavos)}</span>
         </p>

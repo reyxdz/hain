@@ -4,4 +4,4 @@ project_id = "hain"
 major_version = 17
 
 [db.seed]
-sql_paths = ["./seed.sql"]
+sql_paths = ["./seed.sql", "./seed-staff.sql"]

@@ -1,8 +1,22 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 type Props = { label: string; isOpen: boolean; onClose: () => void; children: ReactNode };
+
+/** Remembers what a sheet is about, even while it slides away. A new `key` resets its contents. */
+export function useSheet<T>() {
+  const [state, setState] = useState<{ value: T | null; key: number; isOpen: boolean }>({
+    value: null,
+    key: 0,
+    isOpen: false,
+  });
+  return {
+    ...state,
+    open: (value: T) => setState({ value, key: state.key + 1, isOpen: true }),
+    close: () => setState((current) => ({ ...current, isOpen: false })),
+  };
+}
 
 /** A panel that slides up from the bottom. Closes with its button, the back gesture or a tap outside. */
 export function Sheet({ label, isOpen, onClose, children }: Props) {
@@ -26,7 +40,7 @@ export function Sheet({ label, isOpen, onClose, children }: Props) {
         type="button"
         aria-label="Close"
         onClick={onClose}
-        className="sticky top-4 z-10 float-right mr-4 -mb-11 grid size-11 place-items-center rounded-full bg-white/90 shadow-sm"
+        className="sticky top-4 z-10 float-right mr-4 -mb-11 grid size-11 place-items-center rounded-full bg-surface/90 shadow-sm"
       >
         <svg
           aria-hidden="true"

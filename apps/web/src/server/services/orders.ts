@@ -39,7 +39,8 @@ export async function getOrder(restaurantId: string, code: string) {
   const { data } = await db
     .from("orders")
     .select(
-      `id, number, status, table_label, payment_method, wants_discount, total_centavos, refund_needed,
+      `id, number, status, table_label, payment_method, wants_discount, total_centavos,
+       discount_centavos, refund_needed,
        table:dining_tables(code), items:order_items(id, name, quantity, note, options, unit_price_centavos)`,
     )
     .eq("restaurant_id", restaurantId)

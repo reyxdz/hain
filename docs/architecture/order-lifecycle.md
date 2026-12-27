@@ -8,6 +8,7 @@ stateDiagram-v2
   awaiting_payment --> in_kitchen: payment confirmed
   awaiting_payment --> cancelled: expired or cancelled
   in_kitchen --> ready: kitchen taps Ready
+  ready --> in_kitchen: undo a mistaken tap
   ready --> done: served or picked up
   in_kitchen --> cancelled: staff cancel, refund needed
   done --> [*]
@@ -37,10 +38,10 @@ No other change is allowed. The rules live in one place, the `set_order_status` 
 
 - **Double taps.** Each checkout has its own key. Sending it twice returns the same order.
 - **Two cashiers tap "Mark as paid".** The second tap changes nothing.
-- **Unpaid orders** are cancelled after 15 minutes.
-- **Payment arrives after the order was cancelled.** The money is real, so never ignore it. The order stays cancelled and appears to the cashier as "Paid late", to be re-ordered or refunded.
-- **Item runs out after payment.** Staff cancel the order, which is marked "refund needed" until the owner confirms the refund.
+- **Unpaid orders** are cancelled after 15 minutes, by a job in the database that runs every minute.
+- **Payment arrives after the order was cancelled.** The money is real, so never ignore it. The order must stay cancelled and appear to the cashier to be refunded. **Not built yet:** it comes with the real payment provider.
+- **Item runs out after payment.** The cashier or owner cancels the order. It stays under "Money to give back" until they confirm the refund.
 - **Extra food.** This is a new order with its own payment.
-- **Senior citizen or PWD discount.** The order waits for the cashier, who applies the discount before marking it as paid.
+- **Senior citizen or PWD discount.** The order waits for the cashier, who checks the ID, chooses that person's items, and then marks it as paid. The database calculates it: VAT comes off first if the restaurant is VAT-registered, then 20%.
 
 Every status change is saved with the time and who made it.

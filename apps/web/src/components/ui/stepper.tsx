@@ -1,9 +1,15 @@
-type Props = { label: string; value: number; min: number; onChange: (value: number) => void };
+type Props = {
+  label: string;
+  value: number;
+  min: number;
+  max?: number;
+  onChange: (value: number) => void;
+};
 
 const button =
   "grid size-11 place-items-center rounded-full bg-ground text-2xl transition-transform duration-150 active:scale-90 disabled:opacity-40";
 
-export function Stepper({ label, value, min, onChange }: Props) {
+export function Stepper({ label, value, min, max = 50, onChange }: Props) {
   return (
     <fieldset className="flex items-center" aria-label={label}>
       <button
@@ -25,7 +31,7 @@ export function Stepper({ label, value, min, onChange }: Props) {
         type="button"
         aria-label="More"
         className={button}
-        disabled={value >= 50}
+        disabled={value >= max}
         onClick={() => onChange(value + 1)}
       >
         +

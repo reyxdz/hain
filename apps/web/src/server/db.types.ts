@@ -165,14 +165,14 @@ isOneToOne: false
                   ]
                 },"order_items": {
                   Row: {
-                    "id": string,"menu_item_id": string | null,"name": string,"note": string,"options": NonNullable<Json>,"order_id": string,"quantity": number,"restaurant_id": string,"unit_price_centavos": number
+                    "discounted_quantity": number,"id": string,"menu_item_id": string | null,"name": string,"note": string,"options": NonNullable<Json>,"order_id": string,"quantity": number,"restaurant_id": string,"unit_price_centavos": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"menu_item_id"?: string | null,"name": string,"note": string,"options": NonNullable<Json>,"order_id": string,"quantity": number,"restaurant_id": string,"unit_price_centavos": number
+                    "discounted_quantity"?: number,"id"?: string,"menu_item_id"?: string | null,"name": string,"note": string,"options": NonNullable<Json>,"order_id": string,"quantity": number,"restaurant_id": string,"unit_price_centavos": number
                   }
                   Update: {
-                    "id"?: string,"menu_item_id"?: string | null,"name"?: string,"note"?: string,"options"?: NonNullable<Json>,"order_id"?: string,"quantity"?: number,"restaurant_id"?: string,"unit_price_centavos"?: number
+                    "discounted_quantity"?: number,"id"?: string,"menu_item_id"?: string | null,"name"?: string,"note"?: string,"options"?: NonNullable<Json>,"order_id"?: string,"quantity"?: number,"restaurant_id"?: string,"unit_price_centavos"?: number
                   }
                   Relationships: [
                     {
@@ -191,14 +191,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "business_date": string,"checkout_key": string,"code": string,"created_at": string,"id": string,"number": number,"payment_method": Database["public"]['Enums']["payment_method"],"refund_needed": boolean,"restaurant_id": string,"status": Database["public"]['Enums']["order_status"],"table_id": string,"table_label": string,"total_centavos": number,"wants_discount": boolean
+                    "business_date": string,"checkout_key": string,"code": string,"created_at": string,"discount_centavos": number,"id": string,"number": number,"paid_at": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"refund_needed": boolean,"restaurant_id": string,"status": Database["public"]['Enums']["order_status"],"table_id": string,"table_label": string,"total_centavos": number,"wants_discount": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_date": string,"checkout_key": string,"code"?: string,"created_at"?: string,"id"?: string,"number": number,"payment_method": Database["public"]['Enums']["payment_method"],"refund_needed"?: boolean,"restaurant_id": string,"status"?: Database["public"]['Enums']["order_status"],"table_id": string,"table_label": string,"total_centavos": number,"wants_discount"?: boolean
+                    "business_date": string,"checkout_key": string,"code"?: string,"created_at"?: string,"discount_centavos"?: number,"id"?: string,"number": number,"paid_at"?: string | null,"payment_method": Database["public"]['Enums']["payment_method"],"refund_needed"?: boolean,"restaurant_id": string,"status"?: Database["public"]['Enums']["order_status"],"table_id": string,"table_label": string,"total_centavos": number,"wants_discount"?: boolean
                   }
                   Update: {
-                    "business_date"?: string,"checkout_key"?: string,"code"?: string,"created_at"?: string,"id"?: string,"number"?: number,"payment_method"?: Database["public"]['Enums']["payment_method"],"refund_needed"?: boolean,"restaurant_id"?: string,"status"?: Database["public"]['Enums']["order_status"],"table_id"?: string,"table_label"?: string,"total_centavos"?: number,"wants_discount"?: boolean
+                    "business_date"?: string,"checkout_key"?: string,"code"?: string,"created_at"?: string,"discount_centavos"?: number,"id"?: string,"number"?: number,"paid_at"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"refund_needed"?: boolean,"restaurant_id"?: string,"status"?: Database["public"]['Enums']["order_status"],"table_id"?: string,"table_label"?: string,"total_centavos"?: number,"wants_discount"?: boolean
                   }
                   Relationships: [
                     {
@@ -217,14 +217,14 @@ isOneToOne: false
                   ]
                 },"restaurants": {
                   Row: {
-                    "accent_color": string,"handover": Database["public"]['Enums']["handover"],"id": string,"is_active": boolean,"logo_url": string | null,"name": string,"slug": string
+                    "accent_color": string,"handover": Database["public"]['Enums']["handover"],"id": string,"is_active": boolean,"is_vat_registered": boolean,"logo_url": string | null,"name": string,"slug": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent_color"?: string,"handover"?: Database["public"]['Enums']["handover"],"id"?: string,"is_active"?: boolean,"logo_url"?: string | null,"name": string,"slug": string
+                    "accent_color"?: string,"handover"?: Database["public"]['Enums']["handover"],"id"?: string,"is_active"?: boolean,"is_vat_registered": boolean,"logo_url"?: string | null,"name": string,"slug": string
                   }
                   Update: {
-                    "accent_color"?: string,"handover"?: Database["public"]['Enums']["handover"],"id"?: string,"is_active"?: boolean,"logo_url"?: string | null,"name"?: string,"slug"?: string
+                    "accent_color"?: string,"handover"?: Database["public"]['Enums']["handover"],"id"?: string,"is_active"?: boolean,"is_vat_registered"?: boolean,"logo_url"?: string | null,"name"?: string,"slug"?: string
                   }
                   Relationships: [
                     
@@ -235,14 +235,25 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "place_order":
+            "apply_discount":
+{ Args: { "p_order_id": string,"p_quantities": Json }; Returns: undefined
+                           },
+"cancel_unpaid_orders":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"confirm_refund":
+{ Args: { "p_order_id": string }; Returns: undefined
+                           },
+"place_order":
 { Args: { "p_checkout_key": string,"p_lines": Json,"p_payment_method": Database["public"]['Enums']["payment_method"],"p_restaurant_id": string,"p_table_id": string,"p_total_centavos": number,"p_wants_discount": boolean }; Returns: {
               "business_date": string,
 "checkout_key": string,
 "code": string,
 "created_at": string,
+"discount_centavos": number,
 "id": string,
 "number": number,
+"paid_at": string | null,
 "payment_method": Database["public"]['Enums']["payment_method"],
 "refund_needed": boolean,
 "restaurant_id": string,
@@ -264,8 +275,10 @@ isOneToOne: false
 "checkout_key": string,
 "code": string,
 "created_at": string,
+"discount_centavos": number,
 "id": string,
 "number": number,
+"paid_at": string | null,
 "payment_method": Database["public"]['Enums']["payment_method"],
 "refund_needed": boolean,
 "restaurant_id": string,

@@ -16,6 +16,8 @@ create table restaurants (
   accent_color text not null default '#0F3D2E' check (accent_color ~ '^#[0-9A-Fa-f]{6}$'),
   logo_url text,
   handover handover not null default 'table',
+  -- Changes how senior and PWD discounts are calculated, so it has no default.
+  is_vat_registered boolean not null,
   is_active boolean not null default true
 );
 
@@ -96,15 +98,19 @@ create table orders (
   status order_status not null default 'awaiting_payment',
   payment_method payment_method not null,
   wants_discount boolean not null default false,
+  -- What the guest pays, after any discount.
   total_centavos int not null check (total_centavos >= 0),
+  discount_centavos int not null default 0 check (discount_centavos >= 0),
   refund_needed boolean not null default false,
   created_at timestamptz not null default now(),
+  paid_at timestamptz,
   unique (restaurant_id, id),
   unique (restaurant_id, checkout_key),
   unique (restaurant_id, business_date, number),
   foreign key (restaurant_id, table_id) references dining_tables (restaurant_id, id)
 );
-create index on orders (restaurant_id, created_at) where status in ('awaiting_payment', 'in_kitchen', 'ready');
+create index on orders (restaurant_id, created_at)
+  where status in ('awaiting_payment', 'in_kitchen', 'ready') or refund_needed;
 
 create table order_items (
   id uuid primary key default gen_random_uuid(),
@@ -115,6 +121,7 @@ create table order_items (
   options jsonb not null,
   note text not null,
   quantity int not null check (quantity > 0),
+  discounted_quantity int not null default 0 check (discounted_quantity between 0 and quantity),
   unit_price_centavos int not null check (unit_price_centavos >= 0),
   foreign key (restaurant_id, order_id) references orders (restaurant_id, id),
   foreign key (restaurant_id, menu_item_id) references menu_items (restaurant_id, id)
@@ -150,7 +157,7 @@ $$;
 revoke all on all tables in schema public from anon, authenticated;
 grant select on all tables in schema public to authenticated;
 grant all on all tables in schema public to service_role;
-grant update (name, accent_color, logo_url, handover) on restaurants to authenticated;
+grant update (name, accent_color, logo_url, handover, is_vat_registered) on restaurants to authenticated;
 grant insert, update, delete on dining_tables, menu_categories, menu_items, option_groups, options to authenticated;
 
 do $$
@@ -238,13 +245,15 @@ begin
   select * into v_order from public.orders where id = p_order_id for update;
   if not found or not (v_is_server
       or private.has_role(v_order.restaurant_id, 'owner', 'cashier')
-      or (p_status in ('ready', 'done') and private.has_role(v_order.restaurant_id, 'kitchen'))) then
+      or (v_order.status in ('in_kitchen', 'ready', 'done') and p_status <> 'cancelled'
+          and private.has_role(v_order.restaurant_id, 'kitchen'))) then
     raise exception 'not allowed' using errcode = '42501';
   end if;
   if v_order.status = p_status then return v_order; end if;
   if (v_order.status, p_status) not in (
     ('awaiting_payment', 'in_kitchen'), ('awaiting_payment', 'cancelled'),
-    ('in_kitchen', 'ready'), ('in_kitchen', 'cancelled'), ('ready', 'done')
+    ('in_kitchen', 'ready'), ('in_kitchen', 'cancelled'), ('ready', 'done'),
+    ('ready', 'in_kitchen') -- Undoes a tap on Ready by mistake.
   ) then
     raise exception 'an order cannot go from % to %', v_order.status, p_status;
   end if;
@@ -253,12 +262,67 @@ begin
     status = p_status,
     refund_needed = (v_order.status = 'in_kitchen' and p_status = 'cancelled'),
     -- Staff only confirm money taken at the cashier. Online payments are confirmed by the server.
-    payment_method = case when p_status = 'in_kitchen' and not v_is_server
-                          then 'cash' else payment_method end
+    payment_method = case when v_order.status = 'awaiting_payment' and p_status = 'in_kitchen' and not v_is_server
+                          then 'cash' else payment_method end,
+    paid_at = case when p_status = 'in_kitchen' then coalesce(paid_at, now()) else paid_at end
   where id = p_order_id returning * into v_order;
   insert into public.order_events (restaurant_id, order_id, status, changed_by)
   values (v_order.restaurant_id, v_order.id, p_status, auth.uid());
   return v_order;
+end $$;
+
+-- Takes the senior or PWD discount off the items that person will eat, after staff check the ID.
+-- VAT comes off first, then 20%. p_quantities maps order item IDs to how many are theirs.
+create function apply_discount(p_order_id uuid, p_quantities jsonb) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_order public.orders;
+  v_full int;
+  v_discount int;
+begin
+  select * into v_order from public.orders where id = p_order_id for update;
+  if not found or not private.has_role(v_order.restaurant_id, 'owner', 'cashier') then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  if v_order.status <> 'awaiting_payment' then raise exception 'the order is already paid or cancelled'; end if;
+
+  update public.order_items set discounted_quantity = coalesce((p_quantities ->> id::text)::int, 0)
+  where order_id = p_order_id;
+  select sum(unit_price_centavos * discounted_quantity) into v_full
+  from public.order_items where order_id = p_order_id;
+  select v_full - round(v_full / case when is_vat_registered then 1.12 else 1 end * 0.8) into v_discount
+  from public.restaurants where id = v_order.restaurant_id;
+
+  update public.orders set
+    total_centavos = total_centavos + discount_centavos - v_discount,
+    discount_centavos = v_discount
+  where id = p_order_id;
+end $$;
+
+create function confirm_refund(p_order_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.orders set refund_needed = false
+  where id = p_order_id and private.has_role(restaurant_id, 'owner', 'cashier');
+  if not found then raise exception 'not allowed' using errcode = '42501'; end if;
+end $$;
+
+create function cancel_unpaid_orders() returns void
+language sql set search_path = '' as $$
+  with cancelled as (
+    update public.orders set status = 'cancelled'
+    where status = 'awaiting_payment' and created_at < now() - interval '15 minutes'
+    returning restaurant_id, id, status
+  )
+  insert into public.order_events (restaurant_id, order_id, status) select * from cancelled;
+$$;
+
+-- Runs every minute. The in-memory database used by tests has no scheduler.
+do $$ begin
+  if exists (select from pg_available_extensions where name = 'pg_cron') then
+    create extension pg_cron;
+    perform cron.schedule('cancel-unpaid-orders', '* * * * *', 'select public.cancel_unpaid_orders()');
+  end if;
 end $$;
 
 -- Lets kitchen and cashier staff mark an item as sold out without being able to edit the menu.
@@ -271,5 +335,5 @@ begin
 end $$;
 
 revoke execute on all functions in schema public from public, anon, authenticated;
-grant execute on function set_order_status, set_sold_out to authenticated;
+grant execute on function set_order_status, apply_discount, confirm_refund, set_sold_out to authenticated;
 grant execute on function place_order, set_order_status to service_role;

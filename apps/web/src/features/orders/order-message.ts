@@ -8,6 +8,7 @@ type Order = Pick<
   | "payment_method"
   | "wants_discount"
   | "total_centavos"
+  | "discount_centavos"
   | "refund_needed"
   | "table_label"
 >;
@@ -22,9 +23,10 @@ export function orderMessage(order: Order, handover: Tables<"restaurants">["hand
       }
       return {
         title: "Pay at the cashier",
-        detail: order.wants_discount
-          ? "Show this number and your senior or PWD ID. The cashier will take off your discount."
-          : `Show this number and pay ${total}. The kitchen starts once you've paid.`,
+        detail:
+          order.wants_discount && order.discount_centavos === 0
+            ? "Show this number and your senior or PWD ID. The cashier will take off your discount."
+            : `Show this number and pay ${total}. The kitchen starts once you've paid.`,
       };
     case "in_kitchen":
       return {
@@ -48,7 +50,7 @@ export function orderMessage(order: Order, handover: Tables<"restaurants">["hand
         title: "This order was cancelled",
         detail: order.refund_needed
           ? `The restaurant will refund your ${total}. Please talk to our staff.`
-          : "You were not charged. You can order again below.",
+          : "It wasn't paid, so nothing was charged. You can order again below.",
       };
   }
 }

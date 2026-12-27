@@ -54,6 +54,8 @@ type Order = {
   status: string;
   payment_method: string;
   refund_needed: boolean;
+  total_centavos: number;
+  discount_centavos: number;
 };
 
 async function placeOrder(restaurant = A, menuItemId = LATTE_A, key: string = crypto.randomUUID()) {
@@ -63,12 +65,12 @@ async function placeOrder(restaurant = A, menuItemId = LATTE_A, key: string = cr
     options: [],
     note: "",
     quantity: 1,
-    unitPriceCentavos: 100,
+    unitPriceCentavos: 112000,
   };
   const { rows } = await as<Order>(
     "server",
     `select * from place_order($1, (select id from dining_tables where restaurant_id = $1 and label = '7'),
-      $2, 'online', false, 100, $3)`,
+      $2, 'online', false, 112000, $3)`,
     [restaurant, key, JSON.stringify([line])],
   );
   return rows[0] as Order;
@@ -180,16 +182,21 @@ test("a table cannot pile up unpaid orders", async () => {
 
 test("an order moves from payment to done, once per step", async () => {
   const order = await placeOrder();
-  await assert.rejects(setStatus("kitchenA", order, "ready"), /cannot go from/);
+  await assert.rejects(setStatus("cashierA", order, "ready"), /cannot go from/);
   assert.equal((await setStatus("cashierA", order, "in_kitchen")).payment_method, "cash");
   await setStatus("cashierA", order, "in_kitchen");
   await setStatus("kitchenA", order, "ready");
+  await setStatus("kitchenA", order, "in_kitchen");
+  await setStatus("kitchenA", order, "ready");
+  await setStatus("kitchenA", order, "done");
   await setStatus("kitchenA", order, "done");
   await assert.rejects(setStatus("ownerA", order, "cancelled"), /cannot go from/);
   const { rows } = await as("ownerA", "select status, changed_by from order_events order by id");
   assert.deepEqual(rows, [
     { status: "awaiting_payment", changed_by: null },
     { status: "in_kitchen", changed_by: staff.cashierA },
+    { status: "ready", changed_by: staff.kitchenA },
+    { status: "in_kitchen", changed_by: staff.kitchenA },
     { status: "ready", changed_by: staff.kitchenA },
     { status: "done", changed_by: staff.kitchenA },
   ]);
@@ -200,5 +207,48 @@ test("only cancelling a paid order needs a refund", async () => {
   assert.equal((await setStatus("cashierA", unpaid, "cancelled")).refund_needed, false);
   const paid = await placeOrder();
   assert.equal((await setStatus("server", paid, "in_kitchen")).payment_method, "online");
+  await assert.rejects(setStatus("kitchenA", paid, "cancelled"), /not allowed/);
   assert.equal((await setStatus("cashierA", paid, "cancelled")).refund_needed, true);
+  await assert.rejects(as("ownerB", "select confirm_refund($1)", [paid.id]), /not allowed/);
+  await as("cashierA", "select confirm_refund($1)", [paid.id]);
+  assert.equal((await setStatus("server", paid, "cancelled")).refund_needed, false);
+});
+
+test("the discount takes off VAT, then 20%, only from that person's items", async () => {
+  async function discount(who: Who, order: Order, quantity: number) {
+    const { rows } = await db.query<{ id: string }>(
+      "select id from order_items where order_id = $1",
+      [order.id],
+    );
+    await as(who, "select apply_discount($1, $2)", [order.id, { [rows[0]?.id ?? ""]: quantity }]);
+    const result = await db.query<Order>("select * from orders where id = $1", [order.id]);
+    return [result.rows[0]?.total_centavos, result.rows[0]?.discount_centavos];
+  }
+  const vat = await placeOrder();
+  assert.deepEqual(await discount("cashierA", vat, 1), [80000, 32000]);
+  assert.deepEqual(await discount("cashierA", vat, 1), [80000, 32000]);
+  assert.deepEqual(await discount("cashierA", vat, 0), [112000, 0]);
+  await assert.rejects(discount("cashierA", vat, 2), /check constraint/);
+  await assert.rejects(discount("kitchenA", vat, 1), /not allowed/);
+  await assert.rejects(discount("ownerB", vat, 1), /not allowed/);
+  await setStatus("cashierA", vat, "in_kitchen");
+  await assert.rejects(discount("cashierA", vat, 1), /already paid/);
+
+  const nonVat = await placeOrder(B, INASAL_B);
+  assert.deepEqual(await discount("ownerB", nonVat, 1), [89600, 22400]);
+});
+
+test("unpaid orders are cancelled after 15 minutes", async () => {
+  const [old, fresh, paid] = [await placeOrder(), await placeOrder(), await placeOrder()];
+  await setStatus("server", paid, "in_kitchen");
+  await db.query("update orders set created_at = now() - interval '16 minutes' where id <> $1", [
+    fresh.id,
+  ]);
+  await db.query("select cancel_unpaid_orders()");
+  const { rows } = await db.query("select id, status from orders order by number");
+  assert.deepEqual(rows, [
+    { id: old.id, status: "cancelled" },
+    { id: fresh.id, status: "awaiting_payment" },
+    { id: paid.id, status: "in_kitchen" },
+  ]);
 });

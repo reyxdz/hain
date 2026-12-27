@@ -1,8 +1,8 @@
 -- Two sample restaurants for development and tests. Fictional.
 
-insert into restaurants (id, slug, name, accent_color, handover) values
-  ('a0000000-0000-4000-8000-000000000000', 'kape-alon', 'Kape Alon', '#1F4E5F', 'table'),
-  ('b0000000-0000-4000-8000-000000000000', 'manok-sa-kanto', 'Manok sa Kanto', '#C2410C', 'number');
+insert into restaurants (id, slug, name, accent_color, handover, is_vat_registered) values
+  ('a0000000-0000-4000-8000-000000000000', 'kape-alon', 'Kape Alon', '#1F4E5F', 'table', true),
+  ('b0000000-0000-4000-8000-000000000000', 'manok-sa-kanto', 'Manok sa Kanto', '#C2410C', 'number', false);
 
 insert into dining_tables (restaurant_id, label)
 select r.id, n::text from restaurants r, generate_series(1, 8) n;
