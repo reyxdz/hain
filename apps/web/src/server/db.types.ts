@@ -217,14 +217,14 @@ isOneToOne: false
                   ]
                 },"restaurants": {
                   Row: {
-                    "accent_color": string,"handover": Database["public"]['Enums']["handover"],"id": string,"is_active": boolean,"is_vat_registered": boolean,"logo_url": string | null,"name": string,"slug": string
+                    "accent_color": string,"handover": Database["public"]['Enums']["handover"],"id": string,"is_active": boolean,"is_vat_registered": boolean,"logo_path": string | null,"name": string,"slug": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent_color"?: string,"handover"?: Database["public"]['Enums']["handover"],"id"?: string,"is_active"?: boolean,"is_vat_registered": boolean,"logo_url"?: string | null,"name": string,"slug": string
+                    "accent_color"?: string,"handover"?: Database["public"]['Enums']["handover"],"id"?: string,"is_active"?: boolean,"is_vat_registered": boolean,"logo_path"?: string | null,"name": string,"slug": string
                   }
                   Update: {
-                    "accent_color"?: string,"handover"?: Database["public"]['Enums']["handover"],"id"?: string,"is_active"?: boolean,"is_vat_registered"?: boolean,"logo_url"?: string | null,"name"?: string,"slug"?: string
+                    "accent_color"?: string,"handover"?: Database["public"]['Enums']["handover"],"id"?: string,"is_active"?: boolean,"is_vat_registered"?: boolean,"logo_path"?: string | null,"name"?: string,"slug"?: string
                   }
                   Relationships: [
                     
@@ -243,6 +243,11 @@ isOneToOne: false
                            },
 "confirm_refund":
 { Args: { "p_order_id": string }; Returns: undefined
+                           },
+"list_staff":
+{ Args: { "p_restaurant_id": string }; Returns: {
+              "email": string,"role": Database["public"]['Enums']["staff_role"],"user_id": string
+            }[]
                            },
 "order_menu":
 { Args: { "p_ids": (string)[] }; Returns: undefined

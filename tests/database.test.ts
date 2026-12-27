@@ -330,11 +330,31 @@ test("a removed table keeps its orders and frees its name", async () => {
 
 test("owners can only add photos to their own restaurant", async () => {
   const upload = (who: Who, folder: string) =>
-    as(who, "insert into storage.objects (bucket_id, name) values ('menu-photos', $1)", [
+    as(who, "insert into storage.objects (bucket_id, name) values ('photos', $1)", [
       `${folder}/photo.jpg`,
     ]);
   await upload("ownerA", A);
   await assert.rejects(upload("ownerA", B), /row-level security/);
   await assert.rejects(upload("cashierA", A), /row-level security/);
   await assert.rejects(upload("guest", A), /permission denied/);
+});
+
+test("a logo can only be a file in the restaurant's own folder", async () => {
+  const setLogo = (path: string) =>
+    as("ownerA", "update restaurants set logo_path = $1 where id = $2", [path, A]);
+  const file = `${crypto.randomUUID()}.png`;
+  await setLogo(`${A}/${file}`);
+  for (const path of [`${B}/${file}`, "http://localhost/x.png", `${A}/../${B}/${file}`]) {
+    await assert.rejects(setLogo(path), /check constraint/, path);
+  }
+});
+
+test("only the owner can see staff emails, and nobody can add logins directly", async () => {
+  const list = async (who: Who) =>
+    (await as<{ role: string }>(who, "select * from list_staff($1)", [A])).rows.map((r) => r.role);
+  assert.deepEqual(await list("ownerA"), ["owner", "cashier", "kitchen"]);
+  assert.deepEqual(await list("cashierA"), []);
+  assert.deepEqual(await list("ownerB"), []);
+  await assert.rejects(list("guest"), /permission denied/);
+  await assert.rejects(as("ownerA", "update memberships set role = 'owner'"), /permission denied/);
 });

@@ -5,3 +5,7 @@ major_version = 17
 
 [db.seed]
 sql_paths = ["./seed.sql", "./seed-staff.sql"]
+
+[auth]
+# Only owners add logins, through our server. Set the same in the online project.
+enable_signup = false

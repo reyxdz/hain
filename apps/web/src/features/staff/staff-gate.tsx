@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { getMembership, type Membership, supabase } from "./api";
 import { SignIn } from "./sign-in";
 
-const StaffContext = createContext<Membership | null>(null);
+type Staff = Membership & { refresh: () => Promise<void> };
+const StaffContext = createContext<Staff | null>(null);
 
 export function useStaff() {
   const staff = useContext(StaffContext);
@@ -39,7 +40,10 @@ export function StaffGate({ children }: { children: ReactNode }) {
   }, [userId, attempt]);
 
   if (userId === null) return <SignIn />;
-  if (staff) return <StaffContext value={staff}>{children}</StaffContext>;
+  if (staff && userId) {
+    const refresh = async () => setStaff(await getMembership(userId));
+    return <StaffContext value={{ ...staff, refresh }}>{children}</StaffContext>;
+  }
   if (hasFailed) {
     return (
       <Notice title="No connection" action="Try again" onAction={() => setAttempt(attempt + 1)}>

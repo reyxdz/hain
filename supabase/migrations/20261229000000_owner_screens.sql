@@ -55,15 +55,25 @@ language sql set search_path = '' as $$
   update public.menu_items set position = array_position(p_ids, id) where id = any (p_ids);
 $$;
 
-revoke execute on function save_menu_item, order_menu from public, anon;
-grant execute on function save_menu_item, order_menu to authenticated;
+-- Logins with their emails, which only the owner can see.
+create function list_staff(p_restaurant_id uuid)
+returns table (user_id uuid, role staff_role, email text)
+language sql stable security definer set search_path = '' as $$
+  select m.user_id, m.role, u.email::text
+  from public.memberships m join auth.users u on u.id = m.user_id
+  where m.restaurant_id = p_restaurant_id and private.has_role(p_restaurant_id, 'owner')
+  order by m.role, u.email;
+$$;
 
--- Photos. Anyone can view them. Owners add and delete files in their restaurant's own folder.
+revoke execute on function save_menu_item, order_menu, list_staff from public, anon;
+grant execute on function save_menu_item, order_menu, list_staff to authenticated;
+
+-- Menu photos and logos. Anyone can view them. Owners add and delete files in their restaurant's own folder.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('menu-photos', 'menu-photos', true, 2097152, array['image/jpeg']);
+values ('photos', 'photos', true, 2097152, array['image/jpeg', 'image/png']);
 
 create policy owner_photos on storage.objects for all to authenticated
-  using (bucket_id = 'menu-photos' and exists (
+  using (bucket_id = 'photos' and exists (
     select from public.memberships
     where user_id = (select auth.uid()) and role = 'owner'
       and restaurant_id::text = (storage.foldername(name))[1]

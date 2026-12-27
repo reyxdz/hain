@@ -1,6 +1,11 @@
+import { photoUrl } from "@/components/photo-url";
 import { supabase } from "@/features/staff/api";
+import type { TablesUpdate } from "@/server/db.types";
 import type { MenuEntry } from "@/server/services/restaurants";
 import { queryMenu } from "../menu/query-menu";
+
+/** Carries a message that already tells the owner what to do. */
+export class SaveError extends Error {}
 
 export const getMenu = (restaurantId: string) => queryMenu(supabase, restaurantId);
 
@@ -37,19 +42,25 @@ export async function orderMenu(ids: string[]) {
   await supabase.rpc("order_menu", { p_ids: ids }).throwOnError();
 }
 
-const photos = () => supabase.storage.from("menu-photos");
+const photos = () => supabase.storage.from("photos");
+
+async function upload(path: string, file: Blob) {
+  const { error } = await photos().upload(path, file, { cacheControl: "31536000" });
+  if (error) throw error;
+  return path;
+}
 
 /** Returns the photo's public address. */
-export async function uploadPhoto(restaurantId: string, photo: Blob) {
-  const path = `${restaurantId}/${crypto.randomUUID()}.jpg`;
-  const { error } = await photos().upload(path, photo, { cacheControl: "31536000" });
-  if (error) throw error;
-  return photos().getPublicUrl(path).data.publicUrl;
-}
+export const uploadPhoto = async (restaurantId: string, photo: Blob) =>
+  photoUrl(await upload(`${restaurantId}/${crypto.randomUUID()}.jpg`, photo));
+
+/** Returns the logo's place in the photo storage. */
+export const uploadLogo = (restaurantId: string, logo: Blob) =>
+  upload(`${restaurantId}/${crypto.randomUUID()}.png`, logo);
 
 /** A photo left behind does no harm, so a failure here is ignored. */
 export async function deletePhoto(url: string | null) {
-  const path = url?.split("/menu-photos/")[1];
+  const path = url?.split("/photos/")[1];
   if (path) await photos().remove([path]);
 }
 
@@ -77,5 +88,48 @@ export async function updateTable(
   id: string,
   changes: { label?: string; code?: string; is_active?: boolean },
 ) {
-  await supabase.from("dining_tables").update(changes).eq("id", id).throwOnError();
+  const { error } = await supabase.from("dining_tables").update(changes).eq("id", id);
+  if (error?.code === "23505") {
+    throw new SaveError("Another table already has that name. Please choose a different one.");
+  }
+  if (error) throw error;
 }
+
+export async function saveSettings(restaurantId: string, changes: TablesUpdate<"restaurants">) {
+  await supabase.from("restaurants").update(changes).eq("id", restaurantId).throwOnError();
+}
+
+export async function deleteLogo(path: string) {
+  await photos().remove([path]);
+}
+
+export type StaffLogin = Awaited<ReturnType<typeof getLogins>>[number];
+
+export async function getLogins(restaurantId: string) {
+  const { data } = await supabase
+    .rpc("list_staff", { p_restaurant_id: restaurantId })
+    .throwOnError();
+  return data;
+}
+
+/** Logins can only be changed by our server, which checks that this person is the owner. */
+async function callStaffApi(method: string, path: string, body?: object) {
+  const { data } = await supabase.auth.getSession();
+  const response = await fetch(`/api/v1/staff${path}`, {
+    method,
+    headers: {
+      authorization: `Bearer ${data.session?.access_token}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+  if (response.ok) return;
+  const { message } = await response.json();
+  throw new SaveError(message);
+}
+
+export const addLogin = (login: { email: string; password: string; role: "cashier" | "kitchen" }) =>
+  callStaffApi("POST", "", login);
+export const changePassword = (userId: string, password: string) =>
+  callStaffApi("PATCH", `/${userId}`, { password });
+export const removeLogin = (userId: string) => callStaffApi("DELETE", `/${userId}`);

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SaveError } from "./api";
 
 /** Runs a save, and explains what to do when it fails. */
 export function useSave() {
@@ -11,10 +12,9 @@ export function useSave() {
     try {
       await action();
     } catch (cause) {
-      const isTaken = (cause as { code?: string }).code === "23505";
       setError(
-        isTaken
-          ? "Another table already has that name. Please choose a different one."
+        cause instanceof SaveError
+          ? cause.message
           : "That didn't save. Check the internet and try again.",
       );
     }

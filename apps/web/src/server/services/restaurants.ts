@@ -6,7 +6,7 @@ import { db } from "../db";
 export const getRestaurant = cache(async (slug: string) => {
   const { data } = await db
     .from("restaurants")
-    .select("id, slug, name, accent_color, logo_url, handover")
+    .select("id, slug, name, accent_color, logo_path, handover")
     .eq("slug", slug)
     .eq("is_active", true)
     .maybeSingle()
@@ -32,4 +32,13 @@ export type MenuEntry = MenuCategory["items"][number];
 export async function getMenu(restaurantId: string) {
   const categories = await queryMenu(db, restaurantId);
   return categories.filter(({ items }) => items.length > 0);
+}
+
+/** The logo itself, for pictures drawn on our server. Null when there is none. */
+export async function getLogo(path: string | null) {
+  if (!path) return null;
+  const { data } = await db.storage.from("photos").download(path);
+  return (
+    data && `data:image/png;base64,${Buffer.from(await data.arrayBuffer()).toString("base64")}`
+  );
 }

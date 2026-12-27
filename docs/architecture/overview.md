@@ -28,12 +28,12 @@ flowchart LR
 
 ## Addresses
 
-| Address                   | Who uses it                                                                                                        |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `/r/<slug>/t/<code>`      | Guests. This is what the table's QR code opens                                                                     |
-| `/r/<slug>/orders/<code>` | The guest who placed that order                                                                                    |
-| `/r/<slug>`               | The installed app's home. It asks the guest to scan their table                                                    |
-| `/staff`                  | Staff sign in, then go to `/staff/cashier` or `/staff/kitchen`. Owners also have `/staff/menu` and `/staff/tables` |
+| Address                   | Who uses it                                                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `/r/<slug>/t/<code>`      | Guests. This is what the table's QR code opens                                                                                        |
+| `/r/<slug>/orders/<code>` | The guest who placed that order                                                                                                       |
+| `/r/<slug>`               | The installed app's home. It asks the guest to scan their table                                                                       |
+| `/staff`                  | Staff sign in, then go to `/staff/cashier` or `/staff/kitchen`. Owners also have `/staff/menu`, `/staff/tables` and `/staff/settings` |
 
 Each restaurant is its own installable app, with its own name, color and icon.
 We use paths instead of `cafename.<our-domain>` because they work without a domain or DNS setup.
@@ -48,7 +48,7 @@ Create a folder only when it has something in it.
 apps/web/src/
   app/r/[slug]/         guest screens
   app/staff/            cashier, kitchen and owner screens
-  app/api/v1/           API for guests, also usable by a native app later
+  app/api/v1/           API for guests and staff logins, also usable by a native app later
   features/             UI grouped by feature
   components/           shared pieces; basic controls are in components/ui
   server/               the real work: reading menus, placing orders, payments

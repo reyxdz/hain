@@ -14,9 +14,10 @@ export type Membership = NonNullable<Awaited<ReturnType<typeof getMembership>>>;
 export async function getMembership(userId: string) {
   const { data } = await supabase
     .from("memberships")
-    .select("role, restaurant:restaurants!inner(id, slug, name, accent_color, handover)")
+    .select(
+      "role, restaurant:restaurants!inner(id, slug, name, accent_color, logo_path, handover, is_vat_registered)",
+    )
     .eq("user_id", userId)
-    .limit(1)
     .maybeSingle()
     .throwOnError();
   return data;

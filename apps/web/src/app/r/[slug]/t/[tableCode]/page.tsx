@@ -15,6 +15,7 @@ export default async function TablePage({ params }: PageProps<"/r/[slug]/t/[tabl
   return (
     <Menu
       restaurantName={restaurant.name}
+      logoPath={restaurant.logo_path}
       tableLabel={table.label}
       tableCode={tableCode}
       categories={await getMenu(restaurant.id)}

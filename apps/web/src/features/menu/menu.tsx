@@ -2,6 +2,8 @@
 
 import { formatPeso, type OrderRequestItem } from "@hain/core";
 import { useRef, useState } from "react";
+import { photoUrl } from "@/components/photo-url";
+import { RestaurantLogo } from "@/components/restaurant-logo";
 import { Sheet, useSheet } from "@/components/ui/sheet";
 import type { MenuCategory, MenuEntry } from "@/server/services/restaurants";
 import { CartSheet } from "./cart-sheet";
@@ -13,6 +15,7 @@ import { priceCart, useCart } from "./use-cart";
 
 type Props = {
   restaurantName: string;
+  logoPath: string | null;
   tableLabel: string;
   tableCode: string;
   categories: MenuCategory[];
@@ -21,6 +24,7 @@ type Props = {
 
 export function Menu({
   restaurantName,
+  logoPath,
   tableLabel,
   tableCode,
   categories,
@@ -45,9 +49,14 @@ export function Menu({
 
   return (
     <div className="mx-auto max-w-[30rem] pb-32">
-      <header className="bg-accent px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-14 text-on-accent">
-        <p className="text-lg">Table {tableLabel}</p>
-        <h1 className="mt-1 text-4xl font-semibold tracking-tight">{restaurantName}</h1>
+      <header className="bg-accent px-5 pt-[max(2rem,env(safe-area-inset-top))] flex items-center gap-4 pb-14 text-on-accent">
+        {logoPath && <RestaurantLogo src={photoUrl(logoPath)} />}
+        <div className="min-w-0">
+          <p className="text-lg">Table {tableLabel}</p>
+          <h1 className="mt-1 text-4xl font-semibold tracking-tight break-words">
+            {restaurantName}
+          </h1>
+        </div>
       </header>
 
       <main className="relative -mt-7 rounded-t-[1.75rem] bg-white pt-2">

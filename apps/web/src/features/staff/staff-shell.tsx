@@ -25,6 +25,7 @@ export function StaffShell({ problem, children }: Props) {
       ? [
           { href: "/staff/menu", name: "Menu" },
           { href: "/staff/tables", name: "Tables" },
+          { href: "/staff/settings", name: "Settings" },
         ]
       : []),
   ];
@@ -44,7 +45,7 @@ export function StaffShell({ problem, children }: Props) {
                 key={href}
                 href={href}
                 aria-current={path === href ? "page" : undefined}
-                className={`flex min-h-12 flex-1 items-center justify-center rounded-full px-3 font-semibold sm:px-5 sm:text-lg transition-colors duration-200 aria-[current]:bg-accent aria-[current]:text-on-accent`}
+                className={`flex min-h-12 flex-1 items-center justify-center rounded-full px-1 text-sm font-semibold min-[400px]:px-2 min-[400px]:text-base sm:px-5 sm:text-lg transition-colors duration-200 aria-[current]:bg-accent aria-[current]:text-on-accent`}
               >
                 {name}
               </Link>

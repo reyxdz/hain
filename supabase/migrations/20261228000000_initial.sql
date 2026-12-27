@@ -14,18 +14,19 @@ create table restaurants (
   slug text not null unique check (slug ~ '^[a-z0-9]([a-z0-9-]{0,40}[a-z0-9])?$'),
   name text not null check (name <> ''),
   accent_color text not null default '#0F3D2E' check (accent_color ~ '^#[0-9A-Fa-f]{6}$'),
-  logo_url text,
+  -- A file in the restaurant's own photo folder. Never a web address, because our server reads it.
+  logo_path text check (logo_path ~ ('^' || id || '/[0-9a-f-]{36}\.png$')),
   handover handover not null default 'table',
   -- Changes how senior and PWD discounts are calculated, so it has no default.
   is_vat_registered boolean not null,
   is_active boolean not null default true
 );
 
+-- Each login belongs to one restaurant, so its owner can safely reset or remove it.
 create table memberships (
-  user_id uuid not null references auth.users on delete cascade,
+  user_id uuid primary key references auth.users on delete cascade,
   restaurant_id uuid not null references restaurants on delete cascade,
-  role staff_role not null,
-  primary key (user_id, restaurant_id)
+  role staff_role not null
 );
 create index on memberships (restaurant_id);
 
@@ -157,7 +158,7 @@ $$;
 revoke all on all tables in schema public from anon, authenticated;
 grant select on all tables in schema public to authenticated;
 grant all on all tables in schema public to service_role;
-grant update (name, accent_color, logo_url, handover, is_vat_registered) on restaurants to authenticated;
+grant update (name, accent_color, logo_path, handover, is_vat_registered) on restaurants to authenticated;
 grant insert, update, delete on dining_tables, menu_categories, menu_items, option_groups, options to authenticated;
 
 do $$

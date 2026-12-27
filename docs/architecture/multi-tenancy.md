@@ -8,11 +8,12 @@ Every table that holds restaurant data has a required `restaurant_id`. The datab
 
 ## Staff
 
-- A `memberships` row links a login to a restaurant with one role: `owner`, `cashier` or `kitchen`.
+- A `memberships` row links a login to one restaurant with one role: `owner`, `cashier` or `kitchen`.
+- Nobody can sign up by themselves. Owners add, reset and remove cashier and kitchen logins through `/api/v1/staff`, which checks that the sender owns that restaurant. Owner logins are set up by us.
 - Row Level Security is on for every table. Staff can only reach rows where they have a membership.
 - Staff screens talk to the database directly with the staff member's own login, so these rules always apply.
 - Live order updates follow the same security rules.
-- Menu photos are public. Only the owner can add or delete them, inside their restaurant's own folder.
+- Menu photos and logos are public. Only the owner can add or delete them, inside their restaurant's own folder.
 
 | Can do                                | Owner | Cashier | Kitchen |
 | ------------------------------------- | ----- | ------- | ------- |
@@ -35,7 +36,7 @@ Guests have no login, so they never talk to the database directly. They go throu
 The guest API uses a Supabase key that **skips** Row Level Security. So:
 
 - The key is only used inside `server/`, and never sent to a browser.
-- Every query made with it filters by the restaurant found from the table or order code.
+- Every query made with it filters by the restaurant found from the table code, the order code or the owner's login.
 - Linked rows are checked by the database: an order for restaurant A cannot include a menu item from restaurant B.
 
 ## Tests that must always pass
@@ -47,4 +48,5 @@ With two sample restaurants, A and B:
 3. A guest at A cannot order an item from B.
 4. A cashier cannot edit the menu. A kitchen login cannot mark an order as paid.
 5. An owner cannot save an item or a photo in another restaurant.
-6. Every table with a `restaurant_id` has Row Level Security on. This check covers new tables automatically.
+6. An owner cannot change logins of another restaurant, or any owner's login.
+7. Every table with a `restaurant_id` has Row Level Security on. This check covers new tables automatically.
