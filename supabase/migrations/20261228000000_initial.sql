@@ -14,7 +14,7 @@ create table restaurants (
   slug text not null unique check (slug ~ '^[a-z0-9]([a-z0-9-]{0,40}[a-z0-9])?$'),
   name text not null check (name <> ''),
   accent_color text not null default '#0F3D2E' check (accent_color ~ '^#[0-9A-Fa-f]{6}$'),
-  logo_path text,
+  logo_url text,
   handover handover not null default 'table',
   is_active boolean not null default true
 );
@@ -52,7 +52,7 @@ create table menu_items (
   name text not null check (name <> ''),
   description text not null default '',
   price_centavos int not null check (price_centavos >= 0),
-  photo_path text,
+  photo_url text,
   is_sold_out boolean not null default false,
   position int not null default 0,
   unique (restaurant_id, id),
@@ -149,7 +149,8 @@ $$;
 
 revoke all on all tables in schema public from anon, authenticated;
 grant select on all tables in schema public to authenticated;
-grant update (name, accent_color, logo_path, handover) on restaurants to authenticated;
+grant all on all tables in schema public to service_role;
+grant update (name, accent_color, logo_url, handover) on restaurants to authenticated;
 grant insert, update, delete on dining_tables, menu_categories, menu_items, option_groups, options to authenticated;
 
 do $$
@@ -197,6 +198,12 @@ begin
   select * into v_order from public.orders
   where restaurant_id = p_restaurant_id and checkout_key = p_checkout_key;
   if found then return v_order; end if;
+
+  if (select count(*) from public.orders
+      where restaurant_id = p_restaurant_id and table_id = p_table_id and status = 'awaiting_payment'
+        and created_at > now() - interval '15 minutes') >= 10 then
+    raise exception 'too many unpaid orders' using errcode = 'HN001';
+  end if;
 
   insert into public.orders (restaurant_id, table_id, table_label, checkout_key, business_date, number,
                              payment_method, wants_discount, total_centavos)

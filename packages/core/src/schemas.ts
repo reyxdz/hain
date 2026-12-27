@@ -22,3 +22,4 @@ export const orderRequestSchema = z
   });
 
 export type OrderRequestItem = z.infer<typeof orderRequestItemSchema>;
+export type OrderRequest = z.infer<typeof orderRequestSchema>;

@@ -1,0 +1,101 @@
+import { formatPeso } from "@hain/core";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { buttonClass } from "@/components/ui/button";
+import { AutoRefresh } from "@/features/orders/auto-refresh";
+import { orderMessage } from "@/features/orders/order-message";
+import { paymentPath } from "@/server/payments";
+import { getOrder } from "@/server/services/orders";
+import { getRestaurant } from "@/server/services/restaurants";
+
+const steps = ["in_kitchen", "ready", "done"] as const;
+
+export default async function OrderPage({ params }: PageProps<"/r/[slug]/orders/[orderCode]">) {
+  const { slug, orderCode } = await params;
+  const restaurant = await getRestaurant(slug);
+  const order =
+    restaurant && z.uuid().safeParse(orderCode).success
+      ? await getOrder(restaurant.id, orderCode)
+      : null;
+  if (!restaurant || !order) notFound();
+
+  const { title, detail } = orderMessage(order, restaurant.handover);
+  const isFinal = order.status === "done" || order.status === "cancelled";
+  const mustPayOnline = order.status === "awaiting_payment" && order.payment_method === "online";
+  const stepsDone = (steps as readonly string[]).indexOf(order.status) + 1;
+
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-[30rem] flex-col">
+      {!isFinal && <AutoRefresh />}
+      <header className="bg-accent px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-8 text-on-accent">
+        <p className="text-lg">
+          {restaurant.name}, table {order.table_label}
+        </p>
+        <div key={order.status} className="animate-rise" aria-live="polite">
+          <p className="mt-8 text-8xl font-semibold tracking-tighter tabular-nums">
+            {String(order.number).padStart(3, "0")}
+          </p>
+          <h1 className="mt-4 text-3xl font-semibold tracking-tight">{title}</h1>
+          <p className="mt-2 text-lg">{detail}</p>
+        </div>
+        {stepsDone > 0 && (
+          <div aria-hidden="true" className="mt-8 flex gap-2">
+            {steps.map((step, index) => (
+              <span key={step} className="h-2 flex-1 overflow-hidden rounded-full bg-on-accent/25">
+                <span
+                  className="block h-full origin-left rounded-full bg-on-accent transition-transform duration-300"
+                  style={{ transform: `scaleX(${index < stepsDone ? 1 : 0})` }}
+                />
+              </span>
+            ))}
+          </div>
+        )}
+      </header>
+
+      <section className="flex-1 px-5 py-6">
+        <h2 className="text-xl font-semibold">Your order</h2>
+        <ul className="mt-2">
+          {order.items.map((item) => (
+            <li key={item.id} className="flex gap-3 border-b border-line py-3 text-lg">
+              <span className="w-7 font-semibold tabular-nums">{item.quantity}</span>
+              <span className="min-w-0 flex-1">
+                {item.name}
+                <span className="block text-base text-soft">
+                  {[
+                    ...z
+                      .array(z.object({ name: z.string() }))
+                      .parse(item.options)
+                      .map(({ name }) => name),
+                    item.note,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                </span>
+              </span>
+              <span className="tabular-nums">
+                {formatPeso(item.unit_price_centavos * item.quantity)}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="flex justify-between py-4 text-xl font-semibold">
+          Total <span className="tabular-nums">{formatPeso(order.total_centavos)}</span>
+        </p>
+        <p className="text-soft">This is not an official invoice. Ask our staff if you need one.</p>
+      </section>
+
+      <footer className="sticky bottom-0 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        {mustPayOnline ? (
+          <Link href={paymentPath(`/r/${slug}/orders/${orderCode}`)} className={buttonClass()}>
+            Pay {formatPeso(order.total_centavos)}
+          </Link>
+        ) : (
+          <Link href={`/r/${slug}/t/${order.table.code}`} className={buttonClass("secondary")}>
+            Order something else
+          </Link>
+        )}
+      </footer>
+    </main>
+  );
+}

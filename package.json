@@ -7,7 +7,9 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "check": "biome check . && tsc && pnpm test && knip",
+    "dev": "pnpm --filter @hain/web dev",
+    "check": "biome check . && tsc && pnpm --filter @hain/web types && pnpm test && knip",
+    "db:types": "supabase gen types --local --schema public > apps/web/src/server/db.types.ts",
     "test": "node --test \"packages/**/*.test.ts\" \"tests/**/*.test.ts\""
   },
   "devDependencies": {
@@ -15,6 +17,7 @@
     "@electric-sql/pglite": "^0.6.4",
     "@types/node": "^22.20.8",
     "knip": "^6.59.0",
+    "supabase": "^3.8.0",
     "typescript": "^7.1.2"
   }
 }

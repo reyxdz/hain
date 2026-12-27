@@ -26,7 +26,7 @@ Guests have no login, so they never talk to the database directly. They go throu
 - The table code in the QR link is long and random. The server uses it to find the table **and** the restaurant. It never accepts a `restaurant_id` from the phone.
 - An owner can replace a table's code at any time, which disables the old one.
 - The order status link also has a long random code, so nobody can view other orders by guessing order 043.
-- Placing orders is rate limited.
+- A table can have at most 10 unpaid orders in 15 minutes, which limits pranks.
 
 ## The dangerous part
 

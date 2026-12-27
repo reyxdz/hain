@@ -17,7 +17,7 @@ flowchart LR
 | Need                                   | Choice                                                            |
 | -------------------------------------- | ----------------------------------------------------------------- |
 | Screens and API                        | Next.js, TypeScript                                               |
-| Styling                                | Tailwind CSS, shadcn/ui                                           |
+| Styling                                | Tailwind CSS. Sheets and animations use built-in browser features |
 | Validation                             | Zod                                                               |
 | Database, logins, photos, live updates | Supabase                                                          |
 | Hosting                                | Vercel                                                            |
@@ -27,10 +27,15 @@ flowchart LR
 
 ## Addresses
 
-| Address                 | Who uses it                                                                   |
-| ----------------------- | ----------------------------------------------------------------------------- |
-| `cafename.<our-domain>` | Guests. Each restaurant is its own installable app with its own name and icon |
-| `app.<our-domain>`      | Cashier, kitchen and owner                                                    |
+| Address                   | Who uses it                                                     |
+| ------------------------- | --------------------------------------------------------------- |
+| `/r/<slug>/t/<code>`      | Guests. This is what the table's QR code opens                  |
+| `/r/<slug>/orders/<code>` | The guest who placed that order                                 |
+| `/r/<slug>`               | The installed app's home. It asks the guest to scan their table |
+| `/staff`                  | Cashier, kitchen and owner (not built yet)                      |
+
+Each restaurant is its own installable app, with its own name, color and icon.
+We use paths instead of `cafename.<our-domain>` because they work without a domain or DNS setup.
 
 ## Folders
 
@@ -38,16 +43,14 @@ Create a folder only when it has something in it.
 
 ```text
 apps/web/src/
-  app/store/[slug]/     guest screens
-  app/staff/            cashier, kitchen and owner screens
+  app/r/[slug]/         guest screens
   app/api/v1/           API, also usable by a native app later
   features/             UI grouped by feature
-  components/ui/        shared buttons, dialogs and inputs
-  server/services/      the real work: place order, mark as paid
-  server/payments/      one file per payment provider
-packages/core/src/      request validation and price calculation
+  components/           shared pieces; basic controls are in components/ui
+  server/               the real work: reading menus, placing orders, payments
+packages/core/src/      request validation, price calculation and money format
 supabase/               database, order status and security rules, sample data
-tests/                  database and full order-flow tests
+tests/                  database tests
 ```
 
 ## Payments

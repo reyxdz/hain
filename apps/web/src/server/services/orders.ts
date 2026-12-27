@@ -1,0 +1,54 @@
+import "server-only";
+import { OrderError, type OrderRequest, priceOrder } from "@hain/core";
+import { db } from "../db";
+import { acceptsOnlinePayment, paymentPath } from "../payments";
+import { getMenu, getTable } from "./restaurants";
+
+/** Prices and saves an order, then returns the page the guest should see next. */
+export async function placeOrder(request: OrderRequest) {
+  const table = await getTable(request.tableCode);
+  if (!table) throw new OrderError("This table's QR code has changed. Please scan it again.");
+  if (request.paymentMethod === "online" && !acceptsOnlinePayment) {
+    throw new OrderError("Online payment is not available. Please pay with cash.");
+  }
+
+  const menu = await getMenu(table.restaurant.id);
+  const { lines, totalCentavos } = priceOrder(
+    menu.flatMap(({ items }) => items),
+    request.items,
+  );
+  const { data: order, error } = await db.rpc("place_order", {
+    p_restaurant_id: table.restaurant.id,
+    p_table_id: table.id,
+    p_checkout_key: request.checkoutKey,
+    p_payment_method: request.paymentMethod,
+    p_wants_discount: request.wantsDiscount,
+    p_total_centavos: totalCentavos,
+    p_lines: lines,
+  });
+  if (error?.code === "HN001") {
+    throw new OrderError("This table has too many unpaid orders. Please ask our staff for help.");
+  }
+  if (error) throw error;
+
+  const orderPath = `/r/${table.restaurant.slug}/orders/${order.code}`;
+  return request.paymentMethod === "online" ? paymentPath(orderPath) : orderPath;
+}
+
+export async function getOrder(restaurantId: string, code: string) {
+  const { data } = await db
+    .from("orders")
+    .select(
+      `id, number, status, table_label, payment_method, wants_discount, total_centavos, refund_needed,
+       table:dining_tables(code), items:order_items(id, name, quantity, note, options, unit_price_centavos)`,
+    )
+    .eq("restaurant_id", restaurantId)
+    .eq("code", code)
+    .maybeSingle()
+    .throwOnError();
+  return data;
+}
+
+export async function confirmPayment(orderId: string) {
+  await db.rpc("set_order_status", { p_order_id: orderId, p_status: "in_kitchen" }).throwOnError();
+}

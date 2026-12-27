@@ -172,6 +172,12 @@ test("numbers count up per restaurant, and a repeated checkout is one order", as
   assert.equal((await placeOrder(B, INASAL_B)).number, 1);
 });
 
+test("a table cannot pile up unpaid orders", async () => {
+  for (let i = 0; i < 10; i++) await placeOrder();
+  await assert.rejects(placeOrder(), /too many unpaid orders/);
+  await placeOrder(B, INASAL_B);
+});
+
 test("an order moves from payment to done, once per step", async () => {
   const order = await placeOrder();
   await assert.rejects(setStatus("kitchenA", order, "ready"), /cannot go from/);

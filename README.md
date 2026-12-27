@@ -3,7 +3,7 @@
 Guests scan the QR code on their table, order from their phone and pay. The kitchen only sees orders that are paid.
 Sold to restaurants in the Philippines as a monthly subscription.
 
-**Status:** the order rules and database are built and tested. There are no screens yet.
+**Status:** guests can scan, order, pay (simulated) and follow their order. The cashier, kitchen and owner screens are next.
 
 ## Work on it
 
@@ -15,6 +15,22 @@ pnpm check   # formatting, types, tests and unused code
 ```
 
 The tests run the real database rules in memory, so no database setup is needed.
+
+To run the app you also need Docker, for a local copy of Supabase:
+
+```sh
+pnpm supabase start                              # prints the keys for the next step
+cp apps/web/.env.example apps/web/.env.local     # then fill in SUPABASE_SECRET_KEY
+pnpm dev
+```
+
+Two sample restaurants are included. To open one as a guest at table 7, get the table's code:
+
+```sh
+docker exec supabase_db_hain psql -U postgres -c "select r.slug, t.code from dining_tables t join restaurants r on r.id = t.restaurant_id where t.label = '7'"
+```
+
+Then open `http://localhost:3000/r/<slug>/t/<code>`. After changing the database, run `pnpm supabase db reset` and `pnpm db:types`.
 
 ## Docs
 
