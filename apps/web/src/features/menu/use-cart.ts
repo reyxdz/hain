@@ -2,31 +2,42 @@ import { type MenuItem, OrderError, type OrderRequestItem, priceOrder } from "@h
 import { useEffect, useState } from "react";
 import { readSaved, save } from "@/components/saved";
 
-type StoredCart = {
-  items: OrderRequestItem[];
-  /** Sending the same checkout twice makes one order. Changing the cart makes a new checkout. */
-  checkoutKey: string;
-};
+type Choices = { items: OrderRequestItem[]; wantsDiscount: boolean };
+/** Sending the same checkout twice makes one order. Any change makes a new checkout. */
+type StoredCart = Choices & { checkoutKey: string };
 
 export type Cart = ReturnType<typeof useCart>;
 
+/** Added to a table's address to open the cart right away. */
+export const CART_HASH = "#order";
+
+const emptyCart: StoredCart = { items: [], wantsDiscount: false, checkoutKey: "" };
+const storageKey = (tableCode: string) => `cart:${tableCode}`;
+
+function saveCart(tableCode: string, choices: Choices) {
+  const cart: StoredCart = { ...choices, checkoutKey: crypto.randomUUID() };
+  save("sessionStorage", storageKey(tableCode), cart);
+  return cart;
+}
+
+/** Puts a sent order back in the cart, on top of anything already chosen. */
+export function returnToCart(tableCode: string, { items, wantsDiscount }: Choices) {
+  const current = readSaved<StoredCart>("sessionStorage", storageKey(tableCode)) ?? emptyCart;
+  saveCart(tableCode, { items: [...items, ...current.items], wantsDiscount });
+}
+
 /** The guest's order so far. It survives a refresh, and is separate for each table. */
 export function useCart(tableCode: string) {
-  const storageKey = `cart:${tableCode}`;
-  const [cart, setCart] = useState<StoredCart>({ items: [], checkoutKey: "" });
+  const [cart, setCart] = useState(emptyCart);
 
   useEffect(() => {
-    const saved = readSaved<StoredCart>("sessionStorage", storageKey);
-    if (saved) setCart(saved);
-  }, [storageKey]);
+    setCart(readSaved<StoredCart>("sessionStorage", storageKey(tableCode)) ?? emptyCart);
+  }, [tableCode]);
 
-  function setItems(items: OrderRequestItem[]) {
-    const next = { items, checkoutKey: crypto.randomUUID() };
-    save("sessionStorage", storageKey, next);
-    setCart(next);
-  }
+  const change = (changes: Partial<Choices>) =>
+    setCart(saveCart(tableCode, { ...cart, ...changes }));
 
-  return { ...cart, setItems };
+  return { ...cart, change, clear: () => change(emptyCart) };
 }
 
 export type CartLine = ReturnType<typeof priceCart>["lines"][number];

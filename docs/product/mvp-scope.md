@@ -15,6 +15,7 @@ Any food business in the Philippines where guests order at a table or counter: c
 
 - Scan a table QR code and see the menu, with photos and sold-out items marked
 - Choose sizes and add-ons, and write a note
+- Change anything in the order until it is paid
 - Pay online, or choose "Pay with cash" and pay at the cashier
 - See the order number and live status
 - Add the restaurant to the home screen after ordering (optional)

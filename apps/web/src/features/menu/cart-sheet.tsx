@@ -12,6 +12,7 @@ import type { Cart, CartLine } from "./use-cart";
 type Props = {
   isOpen: boolean;
   onClose: () => void;
+  onEdit: (index: number) => void;
   cart: Cart;
   lines: CartLine[];
   totalCentavos: number;
@@ -22,6 +23,7 @@ type Props = {
 export function CartSheet({
   isOpen,
   onClose,
+  onEdit,
   cart,
   lines,
   totalCentavos,
@@ -30,25 +32,24 @@ export function CartSheet({
 }: Props) {
   const router = useRouter();
   const [isSending, startSending] = useTransition();
-  const [wantsDiscount, setWantsDiscount] = useState(false);
-  const [error, setError] = useState("");
+  const [failure, setFailure] = useState({ message: "", checkoutKey: "" });
+  const { items, wantsDiscount, checkoutKey } = cart;
   const canPayOnline = acceptsOnlinePayment && !wantsDiscount && totalCentavos > 0;
-  const hasProblem = lines.some(({ problem }) => problem);
+  const canSend = lines.every(({ problem }) => !problem);
 
   function setQuantity(index: number, quantity: number) {
-    setError("");
-    cart.setItems(
-      quantity === 0
-        ? cart.items.toSpliced(index, 1)
-        : cart.items.map((item, i) => (i === index ? { ...item, quantity } : item)),
-    );
+    cart.change({
+      items:
+        quantity === 0
+          ? items.toSpliced(index, 1)
+          : items.map((item, i) => (i === index ? { ...item, quantity } : item)),
+    });
   }
 
   function send(paymentMethod: OrderRequest["paymentMethod"]) {
-    const { items, checkoutKey } = cart;
     const order: OrderRequest = { tableCode, checkoutKey, paymentMethod, wantsDiscount, items };
     startSending(async () => {
-      setError("");
+      setFailure({ message: "", checkoutKey });
       const response = await fetch("/api/v1/orders", {
         method: "POST",
         body: JSON.stringify(order),
@@ -57,14 +58,16 @@ export function CartSheet({
       if (response?.ok) {
         // Together, so the empty menu never flashes before the order page.
         startSending(() => {
-          cart.setItems([]);
+          cart.clear();
           router.push(result.nextPath);
         });
         return;
       }
-      setError(
-        result?.message ?? "We couldn't send your order. Check your internet and try again.",
-      );
+      setFailure({
+        message:
+          result?.message ?? "We couldn't send your order. Check your internet and try again.",
+        checkoutKey,
+      });
       // Shows items that sold out while the guest was choosing.
       router.refresh();
     });
@@ -78,21 +81,26 @@ export function CartSheet({
           {lines.map(({ item, priced, totalCentavos, problem }, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: the same item can be in the cart twice.
             <li key={index} className="flex items-center gap-4 border-b border-line py-4">
-              <div className="min-w-0 flex-1 wrap-anywhere">
-                {priced ? (
-                  <>
-                    <p className="text-lg font-semibold">{priced.name}</p>
-                    <p className="text-soft">
-                      {[...priced.options.map(({ name }) => name), item.note]
-                        .filter(Boolean)
-                        .join(", ")}
-                    </p>
-                    <p className="mt-1">{formatPeso(totalCentavos)}</p>
-                  </>
-                ) : (
-                  <p className="font-semibold text-red-700">{problem}</p>
-                )}
-              </div>
+              {priced ? (
+                <button
+                  type="button"
+                  onClick={() => onEdit(index)}
+                  className="min-w-0 flex-1 text-left wrap-anywhere"
+                >
+                  <span className="block text-lg font-semibold">{priced.name}</span>
+                  <span className="block text-soft">
+                    {[...priced.options.map(({ name }) => name), item.note]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </span>
+                  <span className="mt-1 flex gap-4">
+                    {formatPeso(totalCentavos)}
+                    <span className="font-semibold underline underline-offset-4">Change</span>
+                  </span>
+                </button>
+              ) : (
+                <p className="min-w-0 flex-1 font-semibold text-red-700">{problem}</p>
+              )}
               {priced ? (
                 <Stepper
                   label={`Quantity of ${priced.name}`}
@@ -121,7 +129,7 @@ export function CartSheet({
           <input
             type="checkbox"
             checked={wantsDiscount}
-            onChange={(event) => setWantsDiscount(event.target.checked)}
+            onChange={(event) => cart.change({ wantsDiscount: event.target.checked })}
             className="size-6 shrink-0 accent-accent"
           />
           <span>
@@ -131,15 +139,17 @@ export function CartSheet({
         </label>
 
         <div className="grid gap-3">
-          <ErrorNote>{hasProblem ? "" : error}</ErrorNote>
+          <ErrorNote>
+            {canSend && failure.checkoutKey === checkoutKey ? failure.message : ""}
+          </ErrorNote>
           {canPayOnline && (
-            <Button disabled={isSending || hasProblem} onClick={() => send("online")}>
+            <Button disabled={isSending || !canSend} onClick={() => send("online")}>
               {isSending ? "Sending…" : "Pay online"}
             </Button>
           )}
           <Button
             look={canPayOnline ? "secondary" : "primary"}
-            disabled={isSending || hasProblem}
+            disabled={isSending || !canSend}
             onClick={() => send("cash")}
           >
             {isSending && !canPayOnline ? "Sending…" : "Pay at the cashier"}

@@ -255,8 +255,9 @@ begin
     ('awaiting_payment', 'in_kitchen'), ('awaiting_payment', 'cancelled'),
     ('in_kitchen', 'ready'), ('in_kitchen', 'cancelled'), ('ready', 'done'),
     ('ready', 'in_kitchen') -- Undoes a tap on Ready by mistake.
-  ) then
-    raise exception 'an order cannot go from % to %', v_order.status, p_status;
+  -- Only staff can cancel a paid order. The server cancels for guests, who might be a moment too late.
+  ) or (v_is_server and v_order.status = 'in_kitchen' and p_status = 'cancelled') then
+    raise exception 'an order cannot go from % to %', v_order.status, p_status using errcode = 'HN002';
   end if;
 
   update public.orders set

@@ -10,6 +10,8 @@ type Saved = { path: string; number: number; time: number };
 const HOURS = 3;
 const key = (slug: string) => `order:${slug}`;
 
+export const forgetOrder = (slug: string) => save("localStorage", key(slug), null);
+
 type Props = { slug: string; path: string; number: number; isFinal: boolean };
 
 /** Keeps the way back to an order that is still being made, even after scanning again. */
@@ -17,9 +19,7 @@ export function RememberOrder({ slug, path, number, isFinal }: Props) {
   useEffect(() => {
     const order: Saved = { path, number, time: Date.now() };
     if (!isFinal) save("localStorage", key(slug), order);
-    else if (readSaved<Saved>("localStorage", key(slug))?.path === path) {
-      save("localStorage", key(slug), null);
-    }
+    else if (readSaved<Saved>("localStorage", key(slug))?.path === path) forgetOrder(slug);
   }, [slug, path, number, isFinal]);
   return null;
 }

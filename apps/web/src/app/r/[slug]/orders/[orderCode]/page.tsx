@@ -6,12 +6,14 @@ import { orderNumber } from "@/components/order-number";
 import { tableName } from "@/components/table-name";
 import { buttonClass } from "@/components/ui/button";
 import { AutoRefresh } from "@/features/orders/auto-refresh";
+import { ChangeOrder } from "@/features/orders/change-order";
 import { RememberOrder } from "@/features/orders/last-order";
 import { orderMessage } from "@/features/orders/order-message";
 import { paymentPath } from "@/server/payments";
 import { getOrder, orderVersion } from "@/server/services/orders";
 import { getRestaurant } from "@/server/services/restaurants";
 
+const optionsSchema = z.array(z.object({ id: z.string(), name: z.string() }));
 const steps = ["in_kitchen", "ready", "done"] as const;
 
 export default async function OrderPage({ params }: PageProps<"/r/[slug]/orders/[orderCode]">) {
@@ -72,13 +74,7 @@ export default async function OrderPage({ params }: PageProps<"/r/[slug]/orders/
               <span className="min-w-0 flex-1 wrap-anywhere">
                 {item.name}
                 <span className="block text-base text-soft">
-                  {[
-                    ...z
-                      .array(z.object({ name: z.string() }))
-                      .parse(item.options)
-                      .map(({ name }) => name),
-                    item.note,
-                  ]
+                  {[...optionsSchema.parse(item.options).map(({ name }) => name), item.note]
                     .filter(Boolean)
                     .join(", ")}
                 </span>
@@ -99,11 +95,25 @@ export default async function OrderPage({ params }: PageProps<"/r/[slug]/orders/
         <p className="text-soft">This is not an official invoice. Ask our staff if you need one.</p>
       </section>
 
-      <footer className="sticky bottom-0 mx-auto w-full max-w-[30rem] bg-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        {mustPayOnline ? (
+      <footer className="sticky bottom-0 mx-auto grid w-full max-w-[30rem] gap-3 bg-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        {mustPayOnline && (
           <Link href={paymentPath(path)} className={buttonClass()}>
             Pay {formatPeso(order.total_centavos)}
           </Link>
+        )}
+        {order.status === "awaiting_payment" ? (
+          <ChangeOrder
+            slug={slug}
+            orderCode={orderCode}
+            tableCode={order.table.code}
+            wantsDiscount={order.wants_discount}
+            items={order.items.map((item) => ({
+              menuItemId: item.menu_item_id ?? item.id,
+              optionIds: optionsSchema.parse(item.options).map(({ id }) => id),
+              quantity: item.quantity,
+              note: item.note,
+            }))}
+          />
         ) : (
           <Link href={`/r/${slug}/t/${order.table.code}`} className={buttonClass("secondary")}>
             Order something else

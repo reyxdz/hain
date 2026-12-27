@@ -1,7 +1,7 @@
 "use client";
 
 import { formatPeso, type OrderRequestItem } from "@hain/core";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { photoUrl } from "@/components/photo-url";
 import { RestaurantLogo } from "@/components/restaurant-logo";
 import { tableName } from "@/components/table-name";
@@ -13,7 +13,7 @@ import { CategoryTabs } from "./category-tabs";
 import { flyToCart } from "./fly-to-cart";
 import { ItemForm } from "./item-form";
 import { ItemPhoto } from "./item-photo";
-import { priceCart, useCart } from "./use-cart";
+import { CART_HASH, priceCart, useCart } from "./use-cart";
 
 type Props = {
   slug: string;
@@ -35,7 +35,7 @@ export function Menu({
   acceptsOnlinePayment,
 }: Props) {
   const cart = useCart(tableCode);
-  const itemSheet = useSheet<MenuEntry>();
+  const itemSheet = useSheet<{ item: MenuEntry; index?: number }>();
   const [isCartOpen, setIsCartOpen] = useState(false);
   const cartButton = useRef<HTMLButtonElement>(null);
 
@@ -44,9 +44,27 @@ export function Menu({
     cart.items,
   );
 
-  function addItem(added: OrderRequestItem, photo: HTMLElement | null) {
-    cart.setItems([...cart.items, added]);
+  // After "Change my order", the guest lands here with their order already open.
+  useEffect(() => {
+    if (window.location.hash !== CART_HASH) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    setIsCartOpen(true);
+  }, []);
+
+  function editItem(index: number) {
+    const id = cart.items[index]?.menuItemId;
+    const item = categories.flatMap(({ items }) => items).find((entry) => entry.id === id);
+    if (item) itemSheet.open({ item, index });
+  }
+
+  function saveItem(saved: OrderRequestItem, photo: HTMLElement | null) {
     itemSheet.close();
+    const index = itemSheet.value?.index;
+    if (index !== undefined) {
+      cart.change({ items: cart.items.with(index, saved) });
+      return;
+    }
+    cart.change({ items: [...cart.items, saved] });
     // Wait for the cart button to appear when this is the first item.
     requestAnimationFrame(() => flyToCart(photo, cartButton.current));
   }
@@ -81,7 +99,7 @@ export function Menu({
                   <button
                     type="button"
                     disabled={entry.isSoldOut}
-                    onClick={() => itemSheet.open(entry)}
+                    onClick={() => itemSheet.open({ item: entry })}
                     className="flex h-full w-full items-center gap-4 border-b border-line py-4 text-left transition-transform duration-150 active:scale-[0.98]"
                   >
                     <span className="min-w-0 flex-1 wrap-anywhere">
@@ -126,15 +144,23 @@ export function Menu({
       )}
 
       <Sheet
-        label={itemSheet.value?.name ?? "Item"}
+        label={itemSheet.value?.item.name ?? "Item"}
         isOpen={itemSheet.isOpen}
         onClose={itemSheet.close}
       >
-        {itemSheet.value && <ItemForm key={itemSheet.key} item={itemSheet.value} onAdd={addItem} />}
+        {itemSheet.value && (
+          <ItemForm
+            key={itemSheet.key}
+            item={itemSheet.value.item}
+            chosen={cart.items[itemSheet.value.index ?? -1]}
+            onSave={saveItem}
+          />
+        )}
       </Sheet>
       <CartSheet
         isOpen={isCartOpen && count > 0}
         onClose={() => setIsCartOpen(false)}
+        onEdit={editItem}
         cart={cart}
         lines={lines}
         totalCentavos={totalCentavos}

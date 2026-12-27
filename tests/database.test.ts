@@ -208,6 +208,8 @@ test("only cancelling a paid order needs a refund", async () => {
   const paid = await placeOrder();
   assert.equal((await setStatus("server", paid, "in_kitchen")).payment_method, "online");
   await assert.rejects(setStatus("kitchenA", paid, "cancelled"), /not allowed/);
+  // A guest taking back their order loses the race against the cashier.
+  await assert.rejects(setStatus("server", paid, "cancelled"), /cannot go from/);
   assert.equal((await setStatus("cashierA", paid, "cancelled")).refund_needed, true);
   await assert.rejects(as("ownerB", "select confirm_refund($1)", [paid.id]), /not allowed/);
   await as("cashierA", "select confirm_refund($1)", [paid.id]);

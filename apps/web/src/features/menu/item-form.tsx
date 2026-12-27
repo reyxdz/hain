@@ -10,18 +10,22 @@ import { ItemPhoto } from "./item-photo";
 type OptionGroup = MenuEntry["optionGroups"][number];
 type Props = {
   item: MenuEntry;
-  onAdd: (item: OrderRequestItem, photo: HTMLElement | null) => void;
+  /** What the guest chose before, when they are changing it. */
+  chosen?: OrderRequestItem;
+  onSave: (item: OrderRequestItem, photo: HTMLElement | null) => void;
 };
 
-export function ItemForm({ item, onAdd }: Props) {
+export function ItemForm({ item, chosen: before, onSave }: Props) {
   const photo = useRef<HTMLImageElement>(null);
-  const [quantity, setQuantity] = useState(1);
-  const [note, setNote] = useState("");
+  const [quantity, setQuantity] = useState(before?.quantity ?? 1);
+  const [note, setNote] = useState(before?.note ?? "");
   // Required choices start with the first options, so guests can add right away.
-  const [optionIds, setOptionIds] = useState(() =>
-    item.optionGroups.flatMap(({ options, minChoices }) =>
-      options.slice(0, minChoices).map(({ id }) => id),
-    ),
+  const [optionIds, setOptionIds] = useState(
+    () =>
+      before?.optionIds ??
+      item.optionGroups.flatMap(({ options, minChoices }) =>
+        options.slice(0, minChoices).map(({ id }) => id),
+      ),
   );
 
   const extraCentavos = item.optionGroups
@@ -99,9 +103,10 @@ export function ItemForm({ item, onAdd }: Props) {
         <Stepper label="Quantity" value={quantity} min={1} onChange={setQuantity} />
         <Button
           disabled={!isComplete}
-          onClick={() => onAdd({ menuItemId: item.id, optionIds, quantity, note }, photo.current)}
+          onClick={() => onSave({ menuItemId: item.id, optionIds, quantity, note }, photo.current)}
         >
-          Add <span>{formatPeso((item.priceCentavos + extraCentavos) * quantity)}</span>
+          {before ? "Save" : "Add"}{" "}
+          <span>{formatPeso((item.priceCentavos + extraCentavos) * quantity)}</span>
         </Button>
       </div>
     </div>

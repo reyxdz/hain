@@ -6,7 +6,7 @@
 stateDiagram-v2
   [*] --> awaiting_payment: guest places order
   awaiting_payment --> in_kitchen: payment confirmed
-  awaiting_payment --> cancelled: expired or cancelled
+  awaiting_payment --> cancelled: expired, cancelled or changed
   in_kitchen --> ready: kitchen taps Ready
   ready --> in_kitchen: undo a mistaken tap
   ready --> done: served or picked up
@@ -42,7 +42,8 @@ No other change is allowed. The rules live in one place, the `set_order_status` 
 - **Unpaid orders** are cancelled after 15 minutes, by a job in the database that runs every minute.
 - **Payment arrives after the order was cancelled.** The money is real, so never ignore it. The order must stay cancelled and appear to the cashier to be refunded. **Not built yet:** it comes with the real payment provider.
 - **Item runs out after payment.** The cashier or owner cancels the order. It stays under "Money to give back" until they confirm the refund.
-- **Changing their mind.** A guest who chose to pay online can still show their number and pay at the cashier.
+- **Changing an order.** Until it's paid, "Change my order" cancels it and puts everything back in the cart. Sending it again makes a new order with a new number. If the cashier takes the payment first, the database refuses the change.
+- **Changing how to pay.** A guest who chose to pay online can still show their number and pay at the cashier.
 - **Very big orders.** Above ₱100,000 the server refuses, and the guest is told to ask the staff.
 - **Extra food.** This is a new order with its own payment.
 - **Senior citizen or PWD discount.** The order waits for the cashier, who checks the ID, chooses that person's items, and then marks it as paid. The database calculates it: VAT comes off first if the restaurant is VAT-registered, then 20%.

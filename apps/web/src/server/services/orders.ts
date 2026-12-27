@@ -42,7 +42,7 @@ export async function getOrder(restaurantId: string, code: string) {
     .select(
       `id, number, status, table_label, payment_method, wants_discount, total_centavos,
        discount_centavos, refund_needed, paid_at,
-       table:dining_tables(code), items:order_items(id, name, quantity, note, options, unit_price_centavos)`,
+       table:dining_tables(code), items:order_items(id, menu_item_id, name, quantity, note, options, unit_price_centavos)`,
     )
     .eq("restaurant_id", restaurantId)
     .eq("code", code)
@@ -64,6 +64,18 @@ export async function getOrderVersion(code: string) {
     .maybeSingle()
     .throwOnError();
   return data && orderVersion(data);
+}
+
+/** Returns whether it was cancelled. The database refuses once the order is paid. */
+export async function cancelUnpaidOrder(code: string) {
+  const { data: order } = await db.from("orders").select("id").eq("code", code).maybeSingle();
+  if (!order) return false;
+  const { error } = await db.rpc("set_order_status", {
+    p_order_id: order.id,
+    p_status: "cancelled",
+  });
+  if (error && error.code !== "HN002") throw error;
+  return !error;
 }
 
 export async function confirmPayment(orderId: string) {

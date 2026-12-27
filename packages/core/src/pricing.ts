@@ -42,7 +42,7 @@ function priceLine(menu: MenuItem[], { menuItemId, optionIds, quantity, note }: 
     if (chosen.length < group.minChoices || chosen.length > group.maxChoices) {
       throw new OrderError(`Please check your ${group.name} choice for ${item.name}.`);
     }
-    return chosen.map(({ name, priceCentavos }) => ({ name, priceCentavos }));
+    return chosen.map(({ id, name, priceCentavos }) => ({ id, name, priceCentavos }));
   });
   // Also catches duplicates and options that belong to another item.
   if (options.length !== optionIds.length) {
