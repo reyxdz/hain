@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { queryMenu } from "@/features/menu/query-menu";
 import { db } from "../db";
 
 export const getRestaurant = cache(async (slug: string) => {
@@ -29,22 +30,6 @@ export type MenuCategory = Awaited<ReturnType<typeof getMenu>>[number];
 export type MenuEntry = MenuCategory["items"][number];
 
 export async function getMenu(restaurantId: string) {
-  const { data } = await db
-    .from("menu_categories")
-    .select(
-      `id, name, items:menu_items(
-        id, name, description, priceCentavos:price_centavos, isSoldOut:is_sold_out, photoUrl:photo_url,
-        optionGroups:option_groups(
-          id, name, minChoices:min_choices, maxChoices:max_choices,
-          options(id, name, priceCentavos:price_centavos)
-        )
-      )`,
-    )
-    .eq("restaurant_id", restaurantId)
-    .order("position")
-    .order("position", { referencedTable: "menu_items" })
-    .order("position", { referencedTable: "menu_items.option_groups" })
-    .order("position", { referencedTable: "menu_items.option_groups.options" })
-    .throwOnError();
-  return data.filter(({ items }) => items.length > 0);
+  const categories = await queryMenu(db, restaurantId);
+  return categories.filter(({ items }) => items.length > 0);
 }

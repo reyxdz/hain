@@ -3,6 +3,7 @@
 import { formatPeso } from "@hain/core";
 import { orderNumber } from "@/components/order-number";
 import { Button } from "@/components/ui/button";
+import { Confirm } from "@/components/ui/confirm";
 import { Sheet, useSheet } from "@/components/ui/sheet";
 import { applyDiscount, confirmRefund, type StaffOrder, setOrderStatus } from "./api";
 import { DiscountForm } from "./discount-form";
@@ -131,39 +132,23 @@ export function CashierScreen() {
       </Sheet>
       <Sheet label="Cancel order" isOpen={cancel.isOpen} onClose={cancel.close}>
         {cancel.value && (
-          <CancelForm
-            order={cancel.value}
-            onKeep={cancel.close}
-            onCancel={() => {
+          <Confirm
+            title={`Cancel order ${orderNumber(cancel.value.number)}?`}
+            confirm="Yes, cancel it"
+            onConfirm={() => {
               const { id } = cancel.value as StaffOrder;
               cancel.close();
               act(id, () => setOrderStatus(id, "cancelled"));
             }}
-          />
+            keep="Keep the order"
+            onKeep={cancel.close}
+          >
+            {cancel.value.status === "awaiting_payment"
+              ? "It hasn't been paid, so there's nothing to give back."
+              : `It's already paid. You'll need to give back ${formatPeso(cancel.value.total_centavos)}.`}
+          </Confirm>
         )}
       </Sheet>
     </StaffShell>
-  );
-}
-
-type CancelProps = { order: StaffOrder; onKeep: () => void; onCancel: () => void };
-
-function CancelForm({ order, onKeep, onCancel }: CancelProps) {
-  const isPaid = order.status !== "awaiting_payment";
-  return (
-    <div className="grid gap-3 p-6">
-      <h2 className="pr-12 text-3xl font-semibold tracking-tight">
-        Cancel order {orderNumber(order.number)}?
-      </h2>
-      <p className="mb-3 text-lg text-soft">
-        {isPaid
-          ? `It's already paid. You'll need to give back ${formatPeso(order.total_centavos)}.`
-          : "It hasn't been paid, so there's nothing to give back."}
-      </p>
-      <Button onClick={onCancel}>Yes, cancel it</Button>
-      <Button look="secondary" onClick={onKeep}>
-        Keep the order
-      </Button>
-    </div>
   );
 }

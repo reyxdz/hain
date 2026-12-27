@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ErrorNote } from "@/components/ui/error-note";
 import { getMenuItems, setSoldOut } from "./api";
 import { useStaff } from "./staff-gate";
 
@@ -34,12 +35,12 @@ export function SoldOutList() {
       <p className="mt-1 text-lg text-soft">
         Turn on what you've run out of. Guests can't order it.
       </p>
-      {hasFailed && (
-        <p role="alert" className="mt-4 rounded-2xl bg-red-700 p-4 font-semibold text-white">
-          That didn't work. Check the internet and try again.
-        </p>
-      )}
-      <ul className="mt-4">
+      <div className="mt-4">
+        <ErrorNote>
+          {hasFailed ? "That didn't work. Check the internet and try again." : ""}
+        </ErrorNote>
+      </div>
+      <ul>
         {items.map(({ id, name, is_sold_out }) => (
           <li key={id}>
             <label className="flex min-h-16 items-center gap-4 border-b border-line text-lg font-semibold">

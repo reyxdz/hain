@@ -252,3 +252,89 @@ test("unpaid orders are cancelled after 15 minutes", async () => {
     { id: paid.id, status: "in_kitchen" },
   ]);
 });
+
+test("only the owner can save an item, and kept choices keep their IDs", async () => {
+  const size = {
+    id: "a3000000-0000-4000-8000-000000000001",
+    name: "Cup",
+    minChoices: 1,
+    maxChoices: 1,
+  };
+  const { rows: before } = await db.query<{ id: string }>(
+    "select id from options where name = 'Large'",
+  );
+  const large = { id: before[0]?.id, name: "Big", priceCentavos: 3500 };
+  const small = { id: crypto.randomUUID(), name: "Small", priceCentavos: 0 };
+  const item = {
+    id: LATTE_A,
+    restaurantId: A,
+    categoryId: "a1000000-0000-4000-8000-000000000002",
+    name: "Latte",
+    description: "",
+    priceCentavos: 17000,
+    photoUrl: null,
+    optionGroups: [{ ...size, options: [small, large] }],
+  };
+  const save = (who: Who, changes = {}) =>
+    as(who, "select save_menu_item($1)", [JSON.stringify({ ...item, ...changes })]);
+
+  await assert.rejects(save("guest"), /permission denied/);
+  for (const who of ["cashierA", "kitchenA", "ownerB"] as const) {
+    await assert.rejects(save(who), /row-level security/, who);
+  }
+  await assert.rejects(save("ownerB", { restaurantId: B }), /row-level security|foreign key/);
+  await assert.rejects(save("ownerA", { priceCentavos: -1 }), /check constraint/);
+
+  await save("ownerA");
+  const { rows } = await as(
+    "ownerA",
+    `select i.name, i.price_centavos, i.position, g.name as "group", o.id, o.name as option, o.price_centavos as extra
+     from menu_items i join option_groups g on g.menu_item_id = i.id join options o on o.option_group_id = g.id
+     where i.id = $1 order by o.position`,
+    [LATTE_A],
+  );
+  const saved = { name: "Latte", price_centavos: 17000, position: 3, group: "Cup" };
+  assert.deepEqual(rows, [
+    { ...saved, id: small.id, option: "Small", extra: 0 },
+    { ...saved, id: large.id, option: "Big", extra: 3500 },
+  ]);
+});
+
+test("only the owner can change the menu's order", async () => {
+  const names = async () =>
+    (
+      await db.query(
+        "select name from menu_categories where restaurant_id = $1 order by position",
+        [A],
+      )
+    ).rows;
+  const reversed = "{a1000000-0000-4000-8000-000000000002,a1000000-0000-4000-8000-000000000001}";
+  for (const who of ["cashierA", "ownerB"] as const) {
+    await as(who, "select order_menu($1)", [reversed]);
+    assert.deepEqual(await names(), [{ name: "Coffee" }, { name: "All-day breakfast" }]);
+  }
+  await as("ownerA", "select order_menu($1)", [reversed]);
+  assert.deepEqual(await names(), [{ name: "All-day breakfast" }, { name: "Coffee" }]);
+});
+
+test("a removed table keeps its orders and frees its name", async () => {
+  await placeOrder();
+  await as("ownerA", "update dining_tables set is_active = false where label = '7'");
+  await assert.rejects(placeOrder(), /null value|not active/);
+  await as("ownerA", "insert into dining_tables (restaurant_id, label) values ($1, '7')", [A]);
+  await assert.rejects(
+    as("ownerA", "insert into dining_tables (restaurant_id, label) values ($1, '7')", [A]),
+    /unique constraint/,
+  );
+});
+
+test("owners can only add photos to their own restaurant", async () => {
+  const upload = (who: Who, folder: string) =>
+    as(who, "insert into storage.objects (bucket_id, name) values ('menu-photos', $1)", [
+      `${folder}/photo.jpg`,
+    ]);
+  await upload("ownerA", A);
+  await assert.rejects(upload("ownerA", B), /row-level security/);
+  await assert.rejects(upload("cashierA", A), /row-level security/);
+  await assert.rejects(upload("guest", A), /permission denied/);
+});

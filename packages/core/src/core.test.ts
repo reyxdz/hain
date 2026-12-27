@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type MenuItem, OrderError, orderRequestSchema, priceOrder } from "./index.ts";
+import { type MenuItem, OrderError, orderRequestSchema, parsePeso, priceOrder } from "./index.ts";
 
 const latte: MenuItem = {
   id: "latte",
@@ -62,4 +62,20 @@ test("checks what the phone sends", () => {
   assert.equal(ok({ ...valid, paymentMethod: "online" }), false);
   assert.equal(ok({ ...valid, items: [] }), false);
   assert.equal(ok({ ...valid, items: [{ ...valid.items[0], quantity: -1 }] }), false);
+});
+
+test("a typed price becomes exact centavos", () => {
+  for (const [text, centavos] of [
+    ["165", 16500],
+    ["₱1,250.50", 125050],
+    [" 0.5 ", 50],
+    ["19.99", 1999],
+    ["", null],
+    ["-5", null],
+    ["1.999", null],
+    ["abc", null],
+    ["1234567", null],
+  ] as const) {
+    assert.equal(parsePeso(text), centavos, text);
+  }
 });

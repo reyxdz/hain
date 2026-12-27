@@ -20,6 +20,7 @@ flowchart LR
 | Styling                                | Tailwind CSS. Sheets and animations use built-in browser features |
 | Validation                             | Zod                                                               |
 | Database, logins, photos, live updates | Supabase                                                          |
+| QR codes                               | uqr, which has no dependencies                                    |
 | Hosting                                | Vercel                                                            |
 | Formatting and linting                 | Biome                                                             |
 | Tests                                  | Node's built-in test runner, with PGlite as an in-memory database |
@@ -27,15 +28,17 @@ flowchart LR
 
 ## Addresses
 
-| Address                   | Who uses it                                                     |
-| ------------------------- | --------------------------------------------------------------- |
-| `/r/<slug>/t/<code>`      | Guests. This is what the table's QR code opens                  |
-| `/r/<slug>/orders/<code>` | The guest who placed that order                                 |
-| `/r/<slug>`               | The installed app's home. It asks the guest to scan their table |
-| `/staff`                  | Staff sign in, then go to `/staff/cashier` or `/staff/kitchen`  |
+| Address                   | Who uses it                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `/r/<slug>/t/<code>`      | Guests. This is what the table's QR code opens                                                                     |
+| `/r/<slug>/orders/<code>` | The guest who placed that order                                                                                    |
+| `/r/<slug>`               | The installed app's home. It asks the guest to scan their table                                                    |
+| `/staff`                  | Staff sign in, then go to `/staff/cashier` or `/staff/kitchen`. Owners also have `/staff/menu` and `/staff/tables` |
 
 Each restaurant is its own installable app, with its own name, color and icon.
 We use paths instead of `cafename.<our-domain>` because they work without a domain or DNS setup.
+
+A table's QR code holds the web address it was made on. **Print codes for a real restaurant only after the final domain is live**, because changing it later means printing them all again.
 
 ## Folders
 
@@ -44,7 +47,7 @@ Create a folder only when it has something in it.
 ```text
 apps/web/src/
   app/r/[slug]/         guest screens
-  app/staff/            cashier and kitchen screens
+  app/staff/            cashier, kitchen and owner screens
   app/api/v1/           API for guests, also usable by a native app later
   features/             UI grouped by feature
   components/           shared pieces; basic controls are in components/ui

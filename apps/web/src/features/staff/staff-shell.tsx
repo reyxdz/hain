@@ -21,11 +21,17 @@ export function StaffShell({ problem, children }: Props) {
   const screens = [
     { href: "/staff/cashier", name: "Cashier" },
     { href: "/staff/kitchen", name: "Kitchen" },
+    ...(role === "owner"
+      ? [
+          { href: "/staff/menu", name: "Menu" },
+          { href: "/staff/tables", name: "Tables" },
+        ]
+      : []),
   ];
 
   return (
-    <div className="min-h-dvh bg-ground text-ink">
-      <header className="flex flex-wrap items-center gap-x-6 gap-y-3 bg-surface px-5 py-3">
+    <div className="min-h-dvh bg-ground text-ink print:bg-white">
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-3 bg-surface px-5 py-3 print:hidden">
         <HainLogo className="text-2xl" />
         <p className="grow truncate text-soft">{restaurant.name}</p>
         {role !== "kitchen" && (
@@ -38,7 +44,7 @@ export function StaffShell({ problem, children }: Props) {
                 key={href}
                 href={href}
                 aria-current={path === href ? "page" : undefined}
-                className={`${link} flex-1 justify-center transition-colors duration-200 aria-[current]:bg-accent aria-[current]:text-on-accent`}
+                className={`flex min-h-12 flex-1 items-center justify-center rounded-full px-3 font-semibold sm:px-5 sm:text-lg transition-colors duration-200 aria-[current]:bg-accent aria-[current]:text-on-accent`}
               >
                 {name}
               </Link>
@@ -66,7 +72,7 @@ export function StaffShell({ problem, children }: Props) {
           {problem}
         </p>
       )}
-      <main className="p-5">{children}</main>
+      <main className="p-5 print:p-0">{children}</main>
       <Sheet label="Sold out" isOpen={soldOut.isOpen} onClose={soldOut.close}>
         {soldOut.value && <SoldOutList key={soldOut.key} />}
       </Sheet>

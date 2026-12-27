@@ -12,6 +12,7 @@ Every table that holds restaurant data has a required `restaurant_id`. The datab
 - Row Level Security is on for every table. Staff can only reach rows where they have a membership.
 - Staff screens talk to the database directly with the staff member's own login, so these rules always apply.
 - Live order updates follow the same security rules.
+- Menu photos are public. Only the owner can add or delete them, inside their restaurant's own folder.
 
 | Can do                                | Owner | Cashier | Kitchen |
 | ------------------------------------- | ----- | ------- | ------- |
@@ -45,4 +46,5 @@ With two sample restaurants, A and B:
 2. Staff of A get no live updates from B.
 3. A guest at A cannot order an item from B.
 4. A cashier cannot edit the menu. A kitchen login cannot mark an order as paid.
-5. Every table with a `restaurant_id` has Row Level Security on. This check covers new tables automatically.
+5. An owner cannot save an item or a photo in another restaurant.
+6. Every table with a `restaurant_id` has Row Level Security on. This check covers new tables automatically.

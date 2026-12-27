@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 const looks = {
   primary: "bg-accent text-on-accent",
   secondary: "bg-ground text-ink",
+  surface: "bg-surface text-ink",
 };
 
 export const buttonClass = (look: keyof typeof looks = "primary") =>

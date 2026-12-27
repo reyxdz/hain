@@ -244,6 +244,9 @@ isOneToOne: false
 "confirm_refund":
 { Args: { "p_order_id": string }; Returns: undefined
                            },
+"order_menu":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
 "place_order":
 { Args: { "p_checkout_key": string,"p_lines": Json,"p_payment_method": Database["public"]['Enums']["payment_method"],"p_restaurant_id": string,"p_table_id": string,"p_total_centavos": number,"p_wants_discount": boolean }; Returns: {
               "business_date": string,
@@ -269,6 +272,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"save_menu_item":
+{ Args: { "p_item": Json }; Returns: undefined
+                           },
 "set_order_status":
 { Args: { "p_order_id": string,"p_status": Database["public"]['Enums']["order_status"] }; Returns: {
               "business_date": string,

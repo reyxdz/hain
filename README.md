@@ -3,7 +3,7 @@
 Guests scan the QR code on their table, order from their phone and pay. The kitchen only sees orders that are paid.
 Sold to restaurants in the Philippines as a monthly subscription.
 
-**Status:** guests can scan, order, pay (simulated) and follow their order. Cashiers and kitchens can run a full service. The owner screens are next.
+**Status:** guests can scan, order, pay (simulated) and follow their order. Cashiers and kitchens can run a full service. Owners can edit their menu, tables and QR codes. The owner's branding, staff logins and settings are next.
 
 ## Work on it
 

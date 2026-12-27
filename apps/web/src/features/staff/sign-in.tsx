@@ -3,9 +3,9 @@
 import { type FormEvent, useState } from "react";
 import { HainLogo } from "@/components/hain-logo";
 import { Button } from "@/components/ui/button";
+import { ErrorNote } from "@/components/ui/error-note";
+import { Field } from "@/components/ui/field";
 import { supabase } from "./api";
-
-const field = "mt-2 block min-h-14 w-full rounded-2xl bg-ground px-4 text-lg font-normal";
 
 export function SignIn() {
   const [isSending, setIsSending] = useState(false);
@@ -34,29 +34,19 @@ export function SignIn() {
     <main className="grid min-h-dvh content-center bg-accent p-5">
       <form
         onSubmit={signIn}
-        className="mx-auto grid w-full max-w-sm animate-rise gap-5 rounded-[1.75rem] bg-surface p-7 text-lg font-semibold"
+        className="mx-auto grid w-full max-w-sm animate-rise gap-5 rounded-[1.75rem] bg-surface p-7"
       >
         <HainLogo className="text-3xl" />
-        <h1 className="text-2xl tracking-tight">Staff sign in</h1>
-        <label>
-          Email
-          <input name="email" type="email" autoComplete="username" required className={field} />
-        </label>
-        <label>
-          Password
-          <input
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            className={field}
-          />
-        </label>
-        {error && (
-          <p role="alert" className="animate-rise rounded-2xl bg-red-50 p-4 text-base text-red-800">
-            {error}
-          </p>
-        )}
+        <h1 className="text-2xl font-semibold tracking-tight">Staff sign in</h1>
+        <Field label="Email" name="email" type="email" autoComplete="username" required />
+        <Field
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+        />
+        <ErrorNote>{error}</ErrorNote>
         <Button type="submit" disabled={isSending}>
           Sign in
         </Button>

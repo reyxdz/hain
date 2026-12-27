@@ -2,7 +2,14 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
-type Props = { label: string; isOpen: boolean; onClose: () => void; children: ReactNode };
+type Props = {
+  label: string;
+  isOpen: boolean;
+  onClose: () => void;
+  /** For forms: only the close button closes it, so a stray tap can't lose what was typed. */
+  staysOpen?: boolean;
+  children: ReactNode;
+};
 
 /** Remembers what a sheet is about, even while it slides away. A new `key` resets its contents. */
 export function useSheet<T>() {
@@ -19,7 +26,7 @@ export function useSheet<T>() {
 }
 
 /** A panel that slides up from the bottom. Closes with its button, the back gesture or a tap outside. */
-export function Sheet({ label, isOpen, onClose, children }: Props) {
+export function Sheet({ label, isOpen, onClose, staysOpen = false, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -34,7 +41,10 @@ export function Sheet({ label, isOpen, onClose, children }: Props) {
       aria-label={label}
       className="sheet"
       onClose={onClose}
-      onClick={(event) => event.target === event.currentTarget && onClose()}
+      onCancel={(event) =>
+        staysOpen && event.target === event.currentTarget && event.preventDefault()
+      }
+      onClick={(event) => !staysOpen && event.target === event.currentTarget && onClose()}
     >
       <button
         type="button"
