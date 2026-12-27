@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { tableName } from "@/components/table-name";
 import { Button } from "@/components/ui/button";
 import { Sheet, useSheet } from "@/components/ui/sheet";
 import { useStaff } from "@/features/staff/staff-gate";
@@ -65,9 +66,9 @@ export function TablesScreen() {
                   <button
                     type="button"
                     onClick={() => tableSheet.open(table)}
-                    className="grid min-h-28 w-full content-center gap-1 rounded-3xl bg-surface p-4 text-center text-soft transition-transform duration-150 active:scale-[0.97]"
+                    className="grid h-full min-h-28 w-full content-center gap-1 rounded-3xl bg-surface p-4 text-center text-soft transition-transform duration-150 active:scale-[0.97]"
                   >
-                    Table
+                    {tableName(table.label) !== table.label && "Table"}
                     <span className="text-3xl font-semibold tracking-tight break-words text-ink">
                       {table.label}
                     </span>

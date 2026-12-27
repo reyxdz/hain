@@ -8,8 +8,8 @@ export function OrderItems({ items }: { items: StaffOrder["items"] }) {
     <ul className="grid gap-3 text-xl">
       {items.map(({ id, quantity, name, options, note }) => (
         <li key={id} className="flex gap-3">
-          <span className="min-w-7 font-semibold tabular-nums">{quantity}</span>
-          <span className="min-w-0 flex-1">
+          <span className="min-w-7 font-semibold">{quantity}</span>
+          <span className="min-w-0 flex-1 wrap-anywhere">
             <span className="font-semibold">{name}</span>
             <span className="block text-lg text-soft">
               {optionsSchema
@@ -18,7 +18,7 @@ export function OrderItems({ items }: { items: StaffOrder["items"] }) {
                 .join(", ")}
             </span>
             {note && (
-              <span className="mt-1 block rounded-xl bg-[#f2b632] px-3 py-1.5 text-lg font-semibold break-words text-[#0c231b]">
+              <span className="mt-1 block rounded-xl bg-[#f2b632] px-3 py-1.5 text-lg font-semibold text-[#0c231b]">
                 {note}
               </span>
             )}

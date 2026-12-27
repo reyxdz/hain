@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { HainLogo } from "@/components/hain-logo";
+import { HainLogo, HainMark } from "@/components/hain-logo";
+import { Loading } from "@/components/ui/loading";
 import { Sheet, useSheet } from "@/components/ui/sheet";
 import { supabase } from "./api";
 import { SoldOutList } from "./sold-out-list";
 import { useStaff } from "./staff-gate";
 
-const link = "flex min-h-12 items-center rounded-full px-5 text-lg font-semibold";
+const link =
+  "flex min-h-12 items-center rounded-full px-2 font-semibold transition-opacity duration-150 hover:opacity-70 sm:px-4 sm:text-lg";
 
-type Props = { problem: string | false; children: ReactNode };
+type Props = { problem: string | false; isLoading?: boolean; children: ReactNode };
 
 /** The bar on top of every staff screen. */
-export function StaffShell({ problem, children }: Props) {
+export function StaffShell({ problem, isLoading, children }: Props) {
   const { role, restaurant } = useStaff();
   const path = usePathname();
   const soldOut = useSheet<true>();
@@ -32,20 +34,21 @@ export function StaffShell({ problem, children }: Props) {
 
   return (
     <div className="min-h-dvh bg-ground text-ink print:bg-white">
-      <header className="flex flex-wrap items-center gap-x-6 gap-y-3 bg-surface px-5 py-3 print:hidden">
-        <HainLogo className="text-2xl" />
-        <p className="grow truncate text-soft">{restaurant.name}</p>
+      <header className="flex flex-wrap items-center gap-x-2 gap-y-2 bg-surface px-4 py-2 sm:gap-x-4 sm:px-5 lg:py-3 print:hidden">
+        <HainLogo className="text-2xl max-sm:hidden" />
+        <HainMark className="size-7 sm:hidden" />
+        <p className="min-w-24 flex-1 truncate text-soft">{restaurant.name}</p>
         {role !== "kitchen" && (
           <nav
             aria-label="Screens"
-            className="order-last flex w-full gap-1 rounded-full bg-ground p-1 sm:order-none sm:w-auto"
+            className="order-last flex w-full rounded-full bg-ground p-1 min-[400px]:gap-1 lg:order-none lg:w-auto"
           >
             {screens.map(({ href, name }) => (
               <Link
                 key={href}
                 href={href}
                 aria-current={path === href ? "page" : undefined}
-                className={`flex min-h-12 flex-1 items-center justify-center rounded-full px-1 text-sm font-semibold min-[400px]:px-2 min-[400px]:text-base sm:px-5 sm:text-lg transition-colors duration-200 aria-[current]:bg-accent aria-[current]:text-on-accent`}
+                className="flex min-h-12 flex-1 items-center justify-center rounded-full px-1 text-sm font-semibold transition-colors duration-200 aria-[current]:bg-accent aria-[current]:text-on-accent min-[400px]:px-2 min-[400px]:text-base sm:px-5 sm:text-lg"
               >
                 {name}
               </Link>
@@ -73,7 +76,7 @@ export function StaffShell({ problem, children }: Props) {
           {problem}
         </p>
       )}
-      <main className="p-5 print:p-0">{children}</main>
+      <main className="p-4 sm:p-5 print:p-0">{isLoading ? <Loading /> : children}</main>
       <Sheet label="Sold out" isOpen={soldOut.isOpen} onClose={soldOut.close}>
         {soldOut.value && <SoldOutList key={soldOut.key} />}
       </Sheet>

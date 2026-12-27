@@ -44,6 +44,7 @@ test("refuses orders the menu does not allow", () => {
     [[latte], order(["regular", "large"])],
     [[latte], order(["regular", "from-another-item"])],
     [[latte], order(["regular", "regular"])],
+    [[{ ...latte, priceCentavos: 500_000 }], order(["regular"], 50)],
   ];
   for (const [menu, items] of refused) assert.throws(() => priceOrder(menu, items), OrderError);
 });

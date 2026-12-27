@@ -5,8 +5,10 @@ import { getOpenOrders, type StaffOrder, watchOrders } from "./api";
 export function useOrders(restaurantId: string) {
   const [orders, setOrders] = useState<StaffOrder[]>();
   const [isOffline, setIsOffline] = useState(false);
-  const [busyId, setBusyId] = useState("");
+  const [busyIds, setBusyIds] = useState<string[]>([]);
   const [hasFailed, setHasFailed] = useState(false);
+  const tap = useRef({ x: 0, y: 0 });
+  const lastAct = useRef({ orderId: "", x: 0, y: 0, time: 0 });
   const latest = useRef({ request: 0, answered: 0, json: "" });
 
   const load = useCallback(async () => {
@@ -39,9 +41,23 @@ export function useOrders(restaurantId: string) {
     };
   }, [restaurantId, load]);
 
-  /** Returns whether it worked. */
+  useEffect(() => {
+    const remember = ({ clientX: x, clientY: y }: PointerEvent) => {
+      tap.current = { x, y };
+    };
+    window.addEventListener("pointerdown", remember, true);
+    return () => window.removeEventListener("pointerdown", remember, true);
+  }, []);
+
   async function act(orderId: string, action: () => Promise<void>) {
-    setBusyId(orderId);
+    // When a card leaves, the next one takes its place under the finger. A double tap on
+    // "Mark as paid" must not mark that one too.
+    const { x, y } = tap.current;
+    const last = lastAct.current;
+    const isSameSpot = Math.hypot(x - last.x, y - last.y) < 40;
+    if (orderId !== last.orderId && isSameSpot && Date.now() - last.time < 600) return;
+    lastAct.current = { orderId, x, y, time: Date.now() };
+    setBusyIds((ids) => [...ids, orderId]);
     setHasFailed(false);
     const worked = await action().then(
       () => true,
@@ -49,12 +65,13 @@ export function useOrders(restaurantId: string) {
     );
     await load();
     setHasFailed(!worked);
-    setBusyId("");
-    return worked;
+    lastAct.current.time = Date.now();
+    setBusyIds((ids) => ids.filter((id) => id !== orderId));
   }
 
   const problem = isOffline
     ? "No internet. New orders won't show until this device is back online."
     : hasFailed && "That didn't work. Please try again.";
-  return { orders, problem, busyId, act };
+  const isBusy = (orderId: string) => busyIds.includes(orderId);
+  return { orders, isLoading: !orders, problem, isBusy, act };
 }

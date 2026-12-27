@@ -1,4 +1,5 @@
 import { encode } from "uqr";
+import { tableName } from "@/components/table-name";
 import { textColorOn } from "@/components/text-color-on";
 
 type Restaurant = { slug: string; name: string; accent_color: string };
@@ -33,7 +34,7 @@ export async function drawTableCard(restaurant: Restaurant, table: Table) {
   context.textAlign = "center";
   write(restaurant.name, 150, 68);
   write("Scan to order", 310, 140);
-  write(`Table ${table.label}`, 1510, 140);
+  write(tableName(table.label), 1510, 140);
   write("Order and pay on your phone", 1615, 54);
 
   context.fillStyle = "#fff";

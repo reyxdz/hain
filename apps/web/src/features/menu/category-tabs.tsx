@@ -3,36 +3,39 @@
 import { useEffect, useRef, useState } from "react";
 import type { MenuCategory } from "@/server/services/restaurants";
 
+const scrollBehavior = () =>
+  matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
 export function CategoryTabs({ categories }: { categories: MenuCategory[] }) {
   const [currentId, setCurrentId] = useState(categories[0]?.id);
   const nav = useRef<HTMLElement>(null);
+  // While the page glides to a tapped category, the ones it passes don't light up.
+  const glidingUntil = useRef(0);
 
   useEffect(() => {
-    // The current category is the one crossing a line just below the tabs.
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.find((entry) => entry.isIntersecting);
-        if (visible) setCurrentId(visible.target.id);
-      },
-      { rootMargin: "-25% 0px -74% 0px" },
-    );
-    for (const { id } of categories) {
-      const section = document.getElementById(id);
-      if (section) observer.observe(section);
+    function update() {
+      if (Date.now() < glidingUntil.current) return;
+      const isAtEnd = window.innerHeight + window.scrollY >= document.body.scrollHeight - 2;
+      const passed = categories.filter(
+        ({ id }) => (document.getElementById(id)?.getBoundingClientRect().top ?? 0) < 120,
+      );
+      setCurrentId((isAtEnd ? categories : passed).at(-1)?.id ?? categories[0]?.id);
     }
-    return () => observer.disconnect();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
   }, [categories]);
 
   useEffect(() => {
     const tab = nav.current?.querySelector<HTMLElement>(`[href="#${currentId}"]`);
-    if (tab) nav.current?.scrollTo({ left: tab.offsetLeft - 20, behavior: "smooth" });
+    if (tab) nav.current?.scrollTo({ left: tab.offsetLeft - 20, behavior: scrollBehavior() });
   }, [currentId]);
 
+  if (categories.length < 2) return null;
   return (
     <nav
       ref={nav}
       aria-label="Menu categories"
-      className="sticky top-0 z-10 flex gap-2 overflow-x-auto rounded-t-[1.75rem] bg-white px-5 py-3 [scrollbar-width:none]"
+      className="sticky top-0 z-10 flex gap-2 overflow-x-auto rounded-t-[1.75rem] bg-surface px-5 py-3 [scrollbar-width:none]"
     >
       {categories.map(({ id, name }) => (
         <a
@@ -41,7 +44,9 @@ export function CategoryTabs({ categories }: { categories: MenuCategory[] }) {
           aria-current={id === currentId || undefined}
           onClick={(event) => {
             event.preventDefault();
-            document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+            glidingUntil.current = Date.now() + 1000;
+            setCurrentId(id);
+            document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior() });
           }}
           className="flex min-h-11 shrink-0 items-center rounded-full bg-ground px-5 font-semibold transition-colors duration-200 aria-[current]:bg-accent aria-[current]:text-on-accent"
         >

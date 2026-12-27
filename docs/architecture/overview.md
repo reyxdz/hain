@@ -71,6 +71,10 @@ tests/                  database tests
 - How quickly a small restaurant can be approved, and which documents it needs.
 - Whether sub-merchant accounts need an enterprise plan or a monthly fee.
 
+## Browser protection
+
+`next.config.ts` sends security headers with every page. The most important one stops other sites from showing our screens inside theirs, which could trick staff into tapping a button.
+
 ## If the connection drops
 
-Staff screens show clearly that they are offline, and reload all open orders when they reconnect. They also check for orders every few seconds in case a live update is missed. Ordering does not work offline, so each restaurant needs mobile data as a backup.
+Staff screens show clearly that they are offline, and reload all open orders when they reconnect. They also check for orders every few seconds in case a live update is missed. A guest's order page keeps showing the order number, and updates once the phone is back online. Ordering does not work offline, so each restaurant needs mobile data as a backup.

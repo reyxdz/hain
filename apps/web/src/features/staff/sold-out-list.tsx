@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ui/error-note";
+import { Loading } from "@/components/ui/loading";
 import { getMenuItems, setSoldOut } from "./api";
 import { useStaff } from "./staff-gate";
 
 export function SoldOutList() {
   const { restaurant } = useStaff();
-  const [items, setItems] = useState<Awaited<ReturnType<typeof getMenuItems>>>([]);
+  const [items, setItems] = useState<Awaited<ReturnType<typeof getMenuItems>>>();
   const [hasFailed, setHasFailed] = useState(false);
 
   useEffect(() => {
@@ -19,7 +20,7 @@ export function SoldOutList() {
   async function toggle(id: string, isSoldOut: boolean) {
     const show = (value: boolean) =>
       setItems((current) =>
-        current.map((item) => (item.id === id ? { ...item, is_sold_out: value } : item)),
+        current?.map((item) => (item.id === id ? { ...item, is_sold_out: value } : item)),
       );
     show(isSoldOut);
     setHasFailed(false);
@@ -40,11 +41,12 @@ export function SoldOutList() {
           {hasFailed ? "That didn't work. Check the internet and try again." : ""}
         </ErrorNote>
       </div>
+      {!items && !hasFailed && <Loading />}
       <ul>
-        {items.map(({ id, name, is_sold_out }) => (
+        {items?.map(({ id, name, is_sold_out }) => (
           <li key={id}>
             <label className="flex min-h-16 items-center gap-4 border-b border-line text-lg font-semibold">
-              <span className="flex-1">{name}</span>
+              <span className="min-w-0 flex-1 wrap-anywhere">{name}</span>
               <input
                 type="checkbox"
                 role="switch"

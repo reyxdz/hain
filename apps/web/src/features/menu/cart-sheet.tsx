@@ -4,6 +4,7 @@ import { formatPeso, type OrderRequest } from "@hain/core";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { ErrorNote } from "@/components/ui/error-note";
 import { Sheet } from "@/components/ui/sheet";
 import { Stepper } from "@/components/ui/stepper";
 import type { Cart, CartLine } from "./use-cart";
@@ -31,6 +32,7 @@ export function CartSheet({
   const [isSending, startSending] = useTransition();
   const [wantsDiscount, setWantsDiscount] = useState(false);
   const [error, setError] = useState("");
+  const canPayOnline = acceptsOnlinePayment && !wantsDiscount && totalCentavos > 0;
   const hasProblem = lines.some(({ problem }) => problem);
 
   function setQuantity(index: number, quantity: number) {
@@ -53,8 +55,11 @@ export function CartSheet({
       }).catch(() => null);
       const result = await response?.json().catch(() => null);
       if (response?.ok) {
-        cart.setItems([]);
-        router.push(result.nextPath);
+        // Together, so the empty menu never flashes before the order page.
+        startSending(() => {
+          cart.setItems([]);
+          router.push(result.nextPath);
+        });
         return;
       }
       setError(
@@ -73,7 +78,7 @@ export function CartSheet({
           {lines.map(({ item, priced, totalCentavos, problem }, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: the same item can be in the cart twice.
             <li key={index} className="flex items-center gap-4 border-b border-line py-4">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 wrap-anywhere">
                 {priced ? (
                   <>
                     <p className="text-lg font-semibold">{priced.name}</p>
@@ -82,7 +87,7 @@ export function CartSheet({
                         .filter(Boolean)
                         .join(", ")}
                     </p>
-                    <p className="mt-1 tabular-nums">{formatPeso(totalCentavos)}</p>
+                    <p className="mt-1">{formatPeso(totalCentavos)}</p>
                   </>
                 ) : (
                   <p className="font-semibold text-red-700">{problem}</p>
@@ -109,7 +114,7 @@ export function CartSheet({
         </ul>
 
         <p className="flex justify-between py-5 text-2xl font-semibold">
-          Total <span className="tabular-nums">{formatPeso(totalCentavos)}</span>
+          Total <span>{formatPeso(totalCentavos)}</span>
         </p>
 
         <label className="mb-4 flex items-center gap-3 rounded-2xl bg-ground p-4">
@@ -125,26 +130,19 @@ export function CartSheet({
           </span>
         </label>
 
-        {error && !hasProblem && (
-          <p
-            role="alert"
-            className="mb-4 animate-rise rounded-2xl bg-red-50 p-4 font-semibold text-red-800"
-          >
-            {error}
-          </p>
-        )}
         <div className="grid gap-3">
-          {acceptsOnlinePayment && !wantsDiscount && (
+          <ErrorNote>{hasProblem ? "" : error}</ErrorNote>
+          {canPayOnline && (
             <Button disabled={isSending || hasProblem} onClick={() => send("online")}>
-              Pay online
+              {isSending ? "Sending…" : "Pay online"}
             </Button>
           )}
           <Button
-            look={acceptsOnlinePayment && !wantsDiscount ? "secondary" : "primary"}
+            look={canPayOnline ? "secondary" : "primary"}
             disabled={isSending || hasProblem}
             onClick={() => send("cash")}
           >
-            Pay at the cashier
+            {isSending && !canPayOnline ? "Sending…" : "Pay at the cashier"}
           </Button>
         </div>
       </div>

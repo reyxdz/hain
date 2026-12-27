@@ -1,4 +1,5 @@
 import { formatPeso } from "@hain/core";
+import { tableName } from "@/components/table-name";
 import type { Tables } from "@/server/db.types";
 
 type Order = Pick<
@@ -11,6 +12,7 @@ type Order = Pick<
   | "discount_centavos"
   | "refund_needed"
   | "table_label"
+  | "paid_at"
 >;
 
 /** What the guest sees at each step, and what to do next. */
@@ -19,7 +21,11 @@ export function orderMessage(order: Order, handover: Tables<"restaurants">["hand
   switch (order.status) {
     case "awaiting_payment":
       if (order.payment_method === "online") {
-        return { title: "Pay to send your order", detail: "The kitchen starts once you've paid." };
+        return {
+          title: "Pay to send your order",
+          detail:
+            "The kitchen starts once you've paid. You can also show this number to the cashier.",
+        };
       }
       return {
         title: "Pay at the cashier",
@@ -33,12 +39,12 @@ export function orderMessage(order: Order, handover: Tables<"restaurants">["hand
         title: "We're making your order",
         detail:
           handover === "table"
-            ? `Sit back. We'll bring it to table ${order.table_label}.`
+            ? `Sit back. We'll bring it to ${tableName(order.table_label, "table")}.`
             : "Sit back. We'll tell you here when to pick it up.",
       };
     case "ready":
       return handover === "table"
-        ? { title: "On its way", detail: `Coming to table ${order.table_label} now.` }
+        ? { title: "On its way", detail: `Coming to ${tableName(order.table_label, "table")} now.` }
         : { title: "Ready to pick up", detail: "Show this number at the counter." };
     case "done":
       return {
@@ -50,7 +56,9 @@ export function orderMessage(order: Order, handover: Tables<"restaurants">["hand
         title: "This order was cancelled",
         detail: order.refund_needed
           ? `The restaurant will refund your ${total}. Please talk to our staff.`
-          : "It wasn't paid, so nothing was charged. You can order again below.",
+          : order.paid_at
+            ? `Your ${total} was returned. You can order again below.`
+            : "It wasn't paid, so nothing was charged. You can order again below.",
       };
   }
 }

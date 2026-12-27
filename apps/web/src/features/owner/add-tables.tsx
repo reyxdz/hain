@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
+import { tableName } from "@/components/table-name";
 import { Button } from "@/components/ui/button";
 import { ErrorNote } from "@/components/ui/error-note";
 import { Field } from "@/components/ui/field";
@@ -49,7 +50,7 @@ export function AddTables({ tables, onDone }: Props) {
       <p className="text-lg text-soft">
         {labels.length > 1
           ? `This adds tables ${labels[0]} to ${labels.at(-1)}. `
-          : labels.length === 1 && `This adds table ${labels[0]}. `}
+          : labels.length === 1 && `This adds ${tableName(labels[0] as string, "table")}. `}
         You can rename any table after.
       </p>
       <ErrorNote>{error}</ErrorNote>

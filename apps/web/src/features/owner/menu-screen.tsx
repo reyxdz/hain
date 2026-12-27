@@ -107,7 +107,7 @@ export function MenuScreen() {
                               <span className="block font-normal text-soft">Sold out</span>
                             )}
                           </span>
-                          <span className="tabular-nums">{formatPeso(item.priceCentavos)}</span>
+                          <span>{formatPeso(item.priceCentavos)}</span>
                         </button>
                         {isOrdering && (
                           <MoveUp

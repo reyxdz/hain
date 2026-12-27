@@ -23,7 +23,7 @@ export function DiscountForm({ order, onApply }: Props) {
       <ul className="my-4">
         {order.items.map(({ id, name, quantity }) => (
           <li key={id} className="flex min-h-20 items-center gap-4 border-b border-line text-lg">
-            <span className="flex-1">
+            <span className="min-w-0 flex-1 wrap-anywhere">
               <span className="font-semibold">{name}</span>
               <span className="block text-soft">{quantity} ordered</span>
             </span>

@@ -25,7 +25,7 @@ export function ChoicesEditor({ groups, onChange }: Props) {
           <fieldset
             key={group.id}
             aria-label={group.name}
-            className="grid animate-rise gap-3 rounded-3xl border-2 border-line p-4"
+            className="grid animate-rise gap-3 rounded-3xl border-2 border-line p-3 sm:p-4"
           >
             <Field
               label="Guests choose"
@@ -39,7 +39,7 @@ export function ChoicesEditor({ groups, onChange }: Props) {
             />
             <div className="flex gap-2 text-soft">
               <span className="flex-1">Choices</span>
-              <span className="w-24">Added price</span>
+              <span className="w-20 sm:w-24">Adds ₱</span>
               <span className="w-12" />
             </div>
             {group.options.map(({ id, name, price }) => (
@@ -64,7 +64,7 @@ export function ChoicesEditor({ groups, onChange }: Props) {
                   }}
                   inputMode="decimal"
                   placeholder="0"
-                  className={`max-w-24 ${fieldClass}`}
+                  className={`max-w-20 sm:max-w-24 ${fieldClass}`}
                 />
                 <button
                   type="button"

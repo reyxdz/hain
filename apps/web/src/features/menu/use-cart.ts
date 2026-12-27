@@ -1,5 +1,6 @@
 import { type MenuItem, OrderError, type OrderRequestItem, priceOrder } from "@hain/core";
 import { useEffect, useState } from "react";
+import { readSaved, save } from "@/components/saved";
 
 type StoredCart = {
   items: OrderRequestItem[];
@@ -15,13 +16,13 @@ export function useCart(tableCode: string) {
   const [cart, setCart] = useState<StoredCart>({ items: [], checkoutKey: "" });
 
   useEffect(() => {
-    const saved = sessionStorage.getItem(storageKey);
-    if (saved) setCart(JSON.parse(saved));
+    const saved = readSaved<StoredCart>("sessionStorage", storageKey);
+    if (saved) setCart(saved);
   }, [storageKey]);
 
   function setItems(items: OrderRequestItem[]) {
     const next = { items, checkoutKey: crypto.randomUUID() };
-    sessionStorage.setItem(storageKey, JSON.stringify(next));
+    save("sessionStorage", storageKey, next);
     setCart(next);
   }
 

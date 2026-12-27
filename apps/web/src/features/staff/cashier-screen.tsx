@@ -14,12 +14,12 @@ import { OrderSection, StaffShell } from "./staff-shell";
 import { useOrders } from "./use-orders";
 
 const total = ({ total_centavos }: StaffOrder) => (
-  <span className="text-3xl font-semibold tabular-nums">{formatPeso(total_centavos)}</span>
+  <span className="text-3xl font-semibold">{formatPeso(total_centavos)}</span>
 );
 
 export function CashierScreen() {
   const { restaurant } = useStaff();
-  const { orders = [], problem, busyId, act } = useOrders(restaurant.id);
+  const { orders = [], isLoading, problem, isBusy, act } = useOrders(restaurant.id);
   const discount = useSheet<StaffOrder>();
   const cancel = useSheet<StaffOrder>();
 
@@ -42,33 +42,29 @@ export function CashierScreen() {
         )}
         <div className="grid gap-2">
           {mustCheckId ? (
-            <Button disabled={busyId === order.id} onClick={() => discount.open(order)}>
+            <Button disabled={isBusy(order.id)} onClick={() => discount.open(order)}>
               Check senior or PWD ID
             </Button>
           ) : (
-            <Button disabled={busyId === order.id} onClick={markPaid}>
+            <Button disabled={isBusy(order.id)} onClick={markPaid}>
               Mark as paid
             </Button>
           )}
           <div className="grid grid-cols-2 gap-2">
             {mustCheckId ? (
-              <Button look="secondary" disabled={busyId === order.id} onClick={markPaid}>
-                Paid full price
+              <Button look="secondary" disabled={isBusy(order.id)} onClick={markPaid}>
+                Paid in full
               </Button>
             ) : (
               <Button
                 look="secondary"
-                disabled={busyId === order.id}
+                disabled={isBusy(order.id)}
                 onClick={() => discount.open(order)}
               >
                 Discount
               </Button>
             )}
-            <Button
-              look="secondary"
-              disabled={busyId === order.id}
-              onClick={() => cancel.open(order)}
-            >
+            <Button look="secondary" disabled={isBusy(order.id)} onClick={() => cancel.open(order)}>
               Cancel
             </Button>
           </div>
@@ -78,7 +74,7 @@ export function CashierScreen() {
   };
 
   return (
-    <StaffShell problem={problem}>
+    <StaffShell problem={problem} isLoading={isLoading}>
       <OrderSection title="Money to give back" count={refunds.length}>
         {refunds.map((order) => (
           <OrderCard key={order.id} order={order} aside={total(order)}>
@@ -88,7 +84,7 @@ export function CashierScreen() {
                 : "The guest paid online. Refund it in your payment account."}
             </p>
             <Button
-              disabled={busyId === order.id}
+              disabled={isBusy(order.id)}
               onClick={() => act(order.id, () => confirmRefund(order.id))}
             >
               Money returned
@@ -106,11 +102,7 @@ export function CashierScreen() {
         {paid.map((order) => (
           <OrderCard key={order.id} order={order} aside={total(order)}>
             <OrderItems items={order.items} />
-            <Button
-              look="secondary"
-              disabled={busyId === order.id}
-              onClick={() => cancel.open(order)}
-            >
+            <Button look="secondary" disabled={isBusy(order.id)} onClick={() => cancel.open(order)}>
               Cancel
             </Button>
           </OrderCard>

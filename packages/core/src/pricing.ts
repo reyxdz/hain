@@ -16,6 +16,9 @@ export type MenuItem = {
 /** A problem the guest can fix. The message is shown to them as is. */
 export class OrderError extends Error {}
 
+/** ₱100,000. Above this, it is a mistake or a prank. */
+const MAX_TOTAL_CENTAVOS = 10_000_000;
+
 /** Prices an order from the restaurant's own menu, and copies the names and prices used. */
 export function priceOrder(menu: MenuItem[], items: OrderRequestItem[]) {
   const lines = items.map((item) => priceLine(menu, item));
@@ -23,6 +26,9 @@ export function priceOrder(menu: MenuItem[], items: OrderRequestItem[]) {
     (sum, line) => sum + line.unitPriceCentavos * line.quantity,
     0,
   );
+  if (totalCentavos > MAX_TOTAL_CENTAVOS) {
+    throw new OrderError("This order is too big to send from a phone. Please ask our staff.");
+  }
   return { lines, totalCentavos };
 }
 

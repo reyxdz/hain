@@ -45,11 +45,11 @@ export function ItemForm({ item, onAdd }: Props) {
   return (
     <div>
       {item.photoUrl && (
-        <ItemPhoto ref={photo} src={item.photoUrl} className="aspect-[4/3] w-full" />
+        <ItemPhoto ref={photo} src={item.photoUrl} className="aspect-[4/3] max-h-[45dvh] w-full" />
       )}
       <div className="px-5 pt-6">
         <h2 className="pr-12 text-3xl font-semibold tracking-tight">{item.name}</h2>
-        <p className="mt-1 text-lg text-soft">{item.description}</p>
+        {item.description && <p className="mt-1 text-lg text-soft">{item.description}</p>}
 
         {item.optionGroups.map((group) => {
           const chosen = chosenIn(group);
@@ -95,16 +95,13 @@ export function ItemForm({ item, onAdd }: Props) {
         </label>
       </div>
 
-      <div className="sticky bottom-0 mt-6 flex items-center gap-4 border-t border-line bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-0 mt-6 flex items-center gap-2 border-t border-line bg-surface p-3 sm:gap-4 sm:p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <Stepper label="Quantity" value={quantity} min={1} onChange={setQuantity} />
         <Button
           disabled={!isComplete}
           onClick={() => onAdd({ menuItemId: item.id, optionIds, quantity, note }, photo.current)}
         >
-          Add{" "}
-          <span className="tabular-nums">
-            {formatPeso((item.priceCentavos + extraCentavos) * quantity)}
-          </span>
+          Add <span>{formatPeso((item.priceCentavos + extraCentavos) * quantity)}</span>
         </Button>
       </div>
     </div>

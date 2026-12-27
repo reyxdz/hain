@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { Loading } from "@/components/ui/loading";
 
 type Props = { title: string; actions: ReactNode; isLoading: boolean; children: ReactNode };
 
@@ -8,15 +9,10 @@ export function OwnerPage({ title, actions, isLoading, children }: Props) {
   return (
     <div className="mx-auto max-w-3xl print:hidden">
       <h1 className="mb-5 text-3xl font-semibold tracking-tight">{title}</h1>
-      <div className="mb-5 grid gap-2 empty:hidden sm:grid-cols-2">{!isLoading && actions}</div>
-      {isLoading ? (
-        <div role="status" aria-label="Loading" className="grid animate-pulse gap-4">
-          <div className="h-40 rounded-3xl bg-surface" />
-          <div className="h-40 rounded-3xl bg-surface" />
-        </div>
-      ) : (
-        children
-      )}
+      <div className="mb-5 grid grid-cols-2 gap-2 empty:hidden has-[>:only-child]:grid-cols-1">
+        {!isLoading && actions}
+      </div>
+      {isLoading ? <Loading /> : children}
     </div>
   );
 }

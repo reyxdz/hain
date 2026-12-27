@@ -12,7 +12,7 @@ import { useOrders } from "./use-orders";
 
 export function KitchenScreen() {
   const { restaurant } = useStaff();
-  const { orders, problem, busyId, act } = useOrders(restaurant.id);
+  const { orders, isLoading, problem, isBusy, act } = useOrders(restaurant.id);
   const { chime, isMuted } = useChime();
   const seenIds = useRef<Set<string>>(null);
   useScreenAwake();
@@ -32,7 +32,7 @@ export function KitchenScreen() {
 
   return (
     <div data-theme="dark">
-      <StaffShell problem={problem}>
+      <StaffShell problem={problem} isLoading={isLoading}>
         {isMuted && (
           <p className="mb-5 rounded-3xl bg-accent p-5 text-center text-xl font-semibold text-on-accent">
             Tap anywhere to turn on the sound for new orders
@@ -47,7 +47,7 @@ export function KitchenScreen() {
             <OrderCard key={order.id} order={order} aside={<Waiting since={order.paid_at} />}>
               <OrderItems items={order.items} />
               <Button
-                disabled={busyId === order.id}
+                disabled={isBusy(order.id)}
                 onClick={() => act(order.id, () => setOrderStatus(order.id, "ready"))}
               >
                 Ready
@@ -63,14 +63,14 @@ export function KitchenScreen() {
             <OrderCard key={order.id} order={order} aside={<Waiting since={order.paid_at} />}>
               <div className="grid grid-cols-[2fr_1fr] gap-2">
                 <Button
-                  disabled={busyId === order.id}
+                  disabled={isBusy(order.id)}
                   onClick={() => act(order.id, () => setOrderStatus(order.id, "done"))}
                 >
                   {restaurant.handover === "table" ? "Served" : "Picked up"}
                 </Button>
                 <Button
                   look="secondary"
-                  disabled={busyId === order.id}
+                  disabled={isBusy(order.id)}
                   onClick={() => act(order.id, () => setOrderStatus(order.id, "in_kitchen"))}
                 >
                   Undo
@@ -91,11 +91,7 @@ function Waiting({ since }: { since: string | null }) {
     return () => clearInterval(timer);
   }, []);
   const minutes = since ? Math.max(0, Math.floor((now - Date.parse(since)) / 60_000)) : 0;
-  return (
-    <span className="font-semibold tabular-nums">
-      {minutes === 0 ? "Just now" : `${minutes} min`}
-    </span>
-  );
+  return <span className="font-semibold">{minutes === 0 ? "Just now" : `${minutes} min`}</span>;
 }
 
 /** Stops the kitchen's tablet from going to sleep. */

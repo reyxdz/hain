@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+import { HainLogo } from "@/components/hain-logo";
 import { Button } from "@/components/ui/button";
 import { getMembership, type Membership, supabase } from "./api";
 import { SignIn } from "./sign-in";
@@ -58,7 +59,15 @@ export function StaffGate({ children }: { children: ReactNode }) {
       </Notice>
     );
   }
-  return null;
+  return (
+    <main
+      role="status"
+      aria-label="Loading"
+      className="grid min-h-dvh place-items-center bg-ground"
+    >
+      <HainLogo className="animate-pulse text-4xl" />
+    </main>
+  );
 }
 
 type NoticeProps = { title: string; children: ReactNode; action: string; onAction: () => void };

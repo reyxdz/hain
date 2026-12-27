@@ -37,10 +37,13 @@ No other change is allowed. The rules live in one place, the `set_order_status` 
 ## Details that are easy to get wrong
 
 - **Double taps.** Each checkout has its own key. Sending it twice returns the same order.
+- **A second tap on the same spot.** When a paid order leaves the cashier's list, the next one slides under the finger. Taps on that spot are ignored for 0.6 seconds, so an unpaid order is never marked as paid by accident.
 - **Two cashiers tap "Mark as paid".** The second tap changes nothing.
 - **Unpaid orders** are cancelled after 15 minutes, by a job in the database that runs every minute.
 - **Payment arrives after the order was cancelled.** The money is real, so never ignore it. The order must stay cancelled and appear to the cashier to be refunded. **Not built yet:** it comes with the real payment provider.
 - **Item runs out after payment.** The cashier or owner cancels the order. It stays under "Money to give back" until they confirm the refund.
+- **Changing their mind.** A guest who chose to pay online can still show their number and pay at the cashier.
+- **Very big orders.** Above ₱100,000 the server refuses, and the guest is told to ask the staff.
 - **Extra food.** This is a new order with its own payment.
 - **Senior citizen or PWD discount.** The order waits for the cashier, who checks the ID, chooses that person's items, and then marks it as paid. The database calculates it: VAT comes off first if the restaurant is VAT-registered, then 20%.
 

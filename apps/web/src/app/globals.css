@@ -112,6 +112,26 @@ html:has([data-theme="dark"]) {
       }
     }
   }
+
+  @media (width >= 48rem) and (height >= 37.5rem) {
+    inset: 0;
+    margin: auto;
+    height: fit-content;
+    max-height: 88dvh;
+    border-radius: 1.75rem;
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition-property: transform, opacity, display, overlay;
+    &[open] {
+      opacity: 1;
+    }
+    @starting-style {
+      &[open] {
+        opacity: 0;
+        transform: translateY(1.5rem);
+      }
+    }
+  }
 }
 
 ::view-transition-group(*) {

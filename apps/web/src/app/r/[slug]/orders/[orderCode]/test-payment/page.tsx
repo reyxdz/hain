@@ -34,9 +34,9 @@ export default async function TestPaymentPage({
   return (
     <main className="mx-auto grid min-h-dvh max-w-[30rem] animate-rise content-center gap-3 p-6 text-center">
       <p className="text-lg text-soft">Test payment. No real money moves.</p>
-      <p className="mb-8 text-6xl font-semibold tracking-tight tabular-nums">
+      <h1 className="mb-8 text-6xl font-semibold tracking-tight">
         {formatPeso(order.total_centavos)}
-      </p>
+      </h1>
       <form action={pay}>
         <Button type="submit">Pay now</Button>
       </form>

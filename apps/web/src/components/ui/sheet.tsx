@@ -25,7 +25,7 @@ export function useSheet<T>() {
   };
 }
 
-/** A panel that slides up from the bottom. Closes with its button, the back gesture or a tap outside. */
+/** A panel that slides up from the bottom on phones, and opens in the middle of bigger screens. Closes with its button, the back gesture or a tap outside. */
 export function Sheet({ label, isOpen, onClose, staysOpen = false, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -50,7 +50,7 @@ export function Sheet({ label, isOpen, onClose, staysOpen = false, children }: P
         type="button"
         aria-label="Close"
         onClick={onClose}
-        className="sticky top-4 z-10 float-right mr-4 -mb-11 grid size-11 place-items-center rounded-full bg-surface/90 shadow-sm"
+        className="sticky top-4 z-10 float-right mr-4 -mb-12 grid size-12 place-items-center rounded-full bg-surface/90 shadow-sm"
       >
         <svg
           aria-hidden="true"

@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, useEffect, useState } from "react";
+import { tableName } from "@/components/table-name";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Confirm } from "@/components/ui/confirm";
 import { ErrorNote } from "@/components/ui/error-note";
@@ -17,6 +18,7 @@ export function TableEditor({ table, onDone }: Props) {
   const [card, setCard] = useState("");
   const [label, setLabel] = useState(table.label);
   const [asking, setAsking] = useState<"replace" | "remove">();
+  const name = tableName(table.label, "table");
   const { isSaving, error, save } = useSave();
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export function TableEditor({ table, onDone }: Props) {
     const isRemoving = asking === "remove";
     return (
       <Confirm
-        title={isRemoving ? `Remove table ${table.label}?` : "Make a new QR code?"}
+        title={isRemoving ? `Remove ${name}?` : "Make a new QR code?"}
         confirm={isRemoving ? "Yes, remove it" : "Yes, make a new one"}
         isBusy={isSaving}
         onConfirm={() => change(isRemoving ? { is_active: false } : { code: crypto.randomUUID() })}
@@ -48,18 +50,18 @@ export function TableEditor({ table, onDone }: Props) {
         {error ||
           (isRemoving
             ? "Its QR code will stop working. Past orders are kept."
-            : `The code now on table ${table.label} will stop working. You'll need to print the new one.`)}
+            : `The code now on ${name} will stop working. You'll need to print the new one.`)}
       </Confirm>
     );
   }
 
   return (
     <div className="grid gap-5 p-6">
-      <h2 className="pr-12 text-3xl font-semibold tracking-tight">Table {table.label}</h2>
+      <h2 className="pr-12 text-3xl font-semibold tracking-tight">{tableName(table.label)}</h2>
       <div className="mx-auto aspect-[12/17] w-56 overflow-hidden rounded-2xl bg-ground">
         {card && (
           // biome-ignore lint/performance/noImgElement: drawn on this device.
-          <img src={card} alt={`QR code for table ${table.label}`} className="animate-rise" />
+          <img src={card} alt={`QR code for ${name}`} className="animate-rise" />
         )}
       </div>
       <a href={card || undefined} download={`table-${table.label}.png`} className={buttonClass()}>

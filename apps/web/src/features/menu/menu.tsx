@@ -4,8 +4,10 @@ import { formatPeso, type OrderRequestItem } from "@hain/core";
 import { useRef, useState } from "react";
 import { photoUrl } from "@/components/photo-url";
 import { RestaurantLogo } from "@/components/restaurant-logo";
+import { tableName } from "@/components/table-name";
 import { Sheet, useSheet } from "@/components/ui/sheet";
 import type { MenuCategory, MenuEntry } from "@/server/services/restaurants";
+import { LastOrderLink } from "../orders/last-order";
 import { CartSheet } from "./cart-sheet";
 import { CategoryTabs } from "./category-tabs";
 import { flyToCart } from "./fly-to-cart";
@@ -14,6 +16,7 @@ import { ItemPhoto } from "./item-photo";
 import { priceCart, useCart } from "./use-cart";
 
 type Props = {
+  slug: string;
   restaurantName: string;
   logoPath: string | null;
   tableLabel: string;
@@ -23,6 +26,7 @@ type Props = {
 };
 
 export function Menu({
+  slug,
   restaurantName,
   logoPath,
   tableLabel,
@@ -48,23 +52,26 @@ export function Menu({
   }
 
   return (
-    <div className="mx-auto max-w-[30rem] pb-32">
-      <header className="bg-accent px-5 pt-[max(2rem,env(safe-area-inset-top))] flex items-center gap-4 pb-14 text-on-accent">
-        {logoPath && <RestaurantLogo src={photoUrl(logoPath)} />}
-        <div className="min-w-0">
-          <p className="text-lg">Table {tableLabel}</p>
-          <h1 className="mt-1 text-4xl font-semibold tracking-tight break-words">
-            {restaurantName}
-          </h1>
+    <div className="pb-32">
+      <header className="bg-accent pt-[max(2rem,env(safe-area-inset-top))] pb-14 text-on-accent">
+        <div className="mx-auto flex max-w-[30rem] items-center gap-4 px-5 md:max-w-4xl">
+          {logoPath && <RestaurantLogo src={photoUrl(logoPath)} />}
+          <div className="min-w-0">
+            <p className="text-lg">{tableName(tableLabel)}</p>
+            <h1 className="mt-1 text-4xl font-semibold tracking-tight break-words">
+              {restaurantName}
+            </h1>
+          </div>
         </div>
       </header>
 
-      <main className="relative -mt-7 rounded-t-[1.75rem] bg-white pt-2">
+      <main className="relative mx-auto -mt-7 max-w-[30rem] rounded-t-[1.75rem] bg-surface pt-2 md:max-w-4xl">
+        <LastOrderLink slug={slug} />
         <CategoryTabs categories={categories} />
         {categories.map((category) => (
           <section key={category.id} id={category.id} className="scroll-mt-20 px-5 pt-6">
             <h2 className="text-2xl font-semibold tracking-tight">{category.name}</h2>
-            <ul>
+            <ul className="md:grid md:grid-cols-2 md:gap-x-10">
               {category.items.map((entry, index) => (
                 <li
                   key={entry.id}
@@ -75,9 +82,9 @@ export function Menu({
                     type="button"
                     disabled={entry.isSoldOut}
                     onClick={() => itemSheet.open(entry)}
-                    className="flex w-full items-center gap-4 border-b border-line py-4 text-left transition-transform duration-150 active:scale-[0.98]"
+                    className="flex h-full w-full items-center gap-4 border-b border-line py-4 text-left transition-transform duration-150 active:scale-[0.98]"
                   >
-                    <span className="min-w-0 flex-1">
+                    <span className="min-w-0 flex-1 wrap-anywhere">
                       <span className="block text-lg font-semibold">{entry.name}</span>
                       <span className="mt-0.5 block text-soft">{entry.description}</span>
                       <span className="mt-2 block font-semibold">
@@ -108,12 +115,12 @@ export function Menu({
           >
             <span
               key={count}
-              className="grid size-9 animate-bump place-items-center rounded-full bg-on-accent text-accent tabular-nums"
+              className="grid size-9 animate-bump place-items-center rounded-full bg-on-accent text-accent"
             >
               {count}
             </span>
             <span className="flex-1 text-left">View order</span>
-            <span className="tabular-nums">{formatPeso(totalCentavos)}</span>
+            <span>{formatPeso(totalCentavos)}</span>
           </button>
         </div>
       )}

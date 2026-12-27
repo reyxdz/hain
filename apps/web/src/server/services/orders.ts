@@ -1,6 +1,7 @@
 import "server-only";
 import { OrderError, type OrderRequest, priceOrder } from "@hain/core";
 import { db } from "../db";
+import type { Tables } from "../db.types";
 import { acceptsOnlinePayment, paymentPath } from "../payments";
 import { getMenu, getTable } from "./restaurants";
 
@@ -40,7 +41,7 @@ export async function getOrder(restaurantId: string, code: string) {
     .from("orders")
     .select(
       `id, number, status, table_label, payment_method, wants_discount, total_centavos,
-       discount_centavos, refund_needed,
+       discount_centavos, refund_needed, paid_at,
        table:dining_tables(code), items:order_items(id, name, quantity, note, options, unit_price_centavos)`,
     )
     .eq("restaurant_id", restaurantId)
@@ -48,6 +49,21 @@ export async function getOrder(restaurantId: string, code: string) {
     .maybeSingle()
     .throwOnError();
   return data;
+}
+
+/** Changes whenever the guest's order page would look different. */
+export const orderVersion = (
+  order: Pick<Tables<"orders">, "status" | "total_centavos" | "refund_needed">,
+) => [order.status, order.total_centavos, order.refund_needed].join();
+
+export async function getOrderVersion(code: string) {
+  const { data } = await db
+    .from("orders")
+    .select("status, total_centavos, refund_needed")
+    .eq("code", code)
+    .maybeSingle()
+    .throwOnError();
+  return data && orderVersion(data);
 }
 
 export async function confirmPayment(orderId: string) {

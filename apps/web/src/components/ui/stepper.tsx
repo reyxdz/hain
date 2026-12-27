@@ -7,7 +7,7 @@ type Props = {
 };
 
 const button =
-  "grid size-11 place-items-center rounded-full bg-ground text-2xl transition-transform duration-150 active:scale-90 disabled:opacity-40";
+  "grid size-12 shrink-0 place-items-center rounded-full bg-ground text-2xl transition-transform duration-150 active:scale-90 disabled:opacity-40";
 
 export function Stepper({ label, value, min, max = 50, onChange }: Props) {
   return (
@@ -21,10 +21,7 @@ export function Stepper({ label, value, min, max = 50, onChange }: Props) {
       >
         −
       </button>
-      <output
-        key={value}
-        className="w-10 animate-bump text-center text-lg font-semibold tabular-nums"
-      >
+      <output key={value} className="w-8 animate-bump text-center text-lg font-semibold">
         {value}
       </output>
       <button
