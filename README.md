@@ -1,41 +1,56 @@
 # Hain
 
-Guests scan the QR code on their table, order from their phone and pay. The kitchen only sees orders that are paid.
-Sold to restaurants in the Philippines as a monthly subscription.
+**QR table ordering for restaurants in the Philippines.** Guests scan the code on their table, then order and pay on their own phone. The kitchen gets the order once it's paid. Cash guests pay at the cashier.
 
-**Status:** guests can scan, order, pay (simulated) and follow their order. Cashiers and kitchens can run a full service. Owners can edit their menu, tables, QR codes, branding, settings and staff logins. Real payments and going online are next.
+Any food business can use it, and many restaurants share one system, each on a monthly subscription. "Hain" is Filipino for serving food at the table.
 
-## Work on it
+## Quick start
 
-You need Node.js 22.18 or newer, and pnpm.
-
-```sh
-pnpm install
-pnpm check   # formatting, types, tests and unused code
-```
-
-The tests run the real database rules in memory, so no database setup is needed.
-
-To run the app you also need Docker, for a local copy of Supabase:
+Needs Node.js 22.18 or newer, pnpm 10 and Docker.
 
 ```sh
-pnpm supabase start                              # prints the keys for the next step
-cp apps/web/.env.example apps/web/.env.local     # then fill in the two keys
-pnpm dev
+pnpm run setup   # installs everything, creates .env.local, turns on the Git hooks
+pnpm db:up       # local database. Copy the two keys it prints into apps/web/.env.local
+pnpm dev         # http://localhost:3000
 ```
 
-Two sample restaurants are included. To open one as a guest at table 7, get the table's code:
+The full steps, and how to open a table or a staff screen: [Local setup](docs/getting-started/local-setup.md)
 
-```sh
-docker exec supabase_db_hain psql -U postgres -c "select r.slug, t.code from dining_tables t join restaurants r on r.id = t.restaurant_id where t.label = '7'"
+## Stack
+
+| Part                                   | Choice                                      |
+| -------------------------------------- | ------------------------------------------- |
+| Screens and API                        | Next.js, React, TypeScript, Tailwind CSS    |
+| Database, logins, photos, live updates | Supabase                                    |
+| Checks                                 | Biome, TypeScript, Node's test runner, Knip |
+
+## Layout
+
+```text
+apps/web/        the app: guest, staff and owner screens, and the API
+packages/core/   price rules, request checks and themes, without any framework
+supabase/        database, security rules and sample restaurants
+tests/           database tests
+scripts/         checks and tools for this repository
+docs/            start at docs/README.md
 ```
 
-Then open `http://localhost:3000/r/<slug>/t/<code>`. For staff, open `http://localhost:3000/staff` and use a login from `supabase/seed-staff.sql`. After changing the database, run `pnpm supabase db reset` and `pnpm db:types`.
+## Documentation
 
-## Docs
+|                                              |                                            |
+| -------------------------------------------- | ------------------------------------------ |
+| [Version 1 scope](docs/product/mvp-scope.md) | What we are building, and what we are not  |
+| [Guides](docs/guides/)                       | How to do a specific task                  |
+| [Reference](docs/reference/)                 | API, commands, environment, deployments    |
+| [Explanation](docs/explanation/)             | Architecture, and the limits that shape it |
+| [Decisions](docs/decisions/)                 | Why we chose what we chose                 |
+| [Plans](docs/plans/)                         | Step-by-step build plans                   |
+| [Design rules](apps/web/DESIGN.md)           | Read before changing a screen              |
 
-- [Version 1 scope](docs/product/mvp-scope.md): what we are building, and what we are not
-- [Architecture](docs/architecture/overview.md): the parts, the stack and the folders
-- [Order lifecycle](docs/architecture/order-lifecycle.md): every order status and what changes it
-- [Multi-tenancy](docs/architecture/multi-tenancy.md): how each restaurant's data stays separate
-- [CLAUDE.md](CLAUDE.md): coding and design rules, for people and AI assistants
+[CLAUDE.md](CLAUDE.md) has the working rules, for people and AI agents. Changes go through a [pull request](docs/guides/open-a-pull-request.md).
+
+## Current state
+
+Guests can scan, order, pay (simulated) and follow their order. Cashiers and kitchens can run a full service. Owners can set up their restaurant with a logo, theme and cover photo, and edit their menu, tables, QR codes, settings and staff logins.
+
+**Not built yet:** real payments. **Not online yet:** see [Deployments](docs/reference/deployments.md).

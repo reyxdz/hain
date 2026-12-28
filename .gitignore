@@ -1,8 +1,21 @@
 node_modules/
-.env*
-!.env.example
 .next/
 next-env.d.ts
 *.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+.env*
+!.env.example
+
+# Scratch files can hold logins and test passwords, so they must never be committed.
+tmp/
+tmp-*
+pr.md
+
 supabase/.temp/
 supabase/.branches/

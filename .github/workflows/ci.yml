@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+# A second push to the same branch makes the first run pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The commit check needs history to resolve a range against.
+          fetch-depth: 0
+
+      # Reads the version from package.json's "packageManager".
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      # The commit-msg hook only protects clones that ran `pnpm run setup`. An
+      # agent pushing from its own environment never did, so the real
+      # enforcement is here. See ADR 0006.
+      - name: Commit messages
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+          BEFORE: ${{ github.event.before }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            range="$BASE..$PR_HEAD"
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..$HEAD_SHA"
+          else
+            # A new branch reports an all-zero `before`. Check its tip.
+            range="$HEAD_SHA~1..$HEAD_SHA"
+          fi
+          node scripts/check-commit-msg.mjs --range "$range"
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      # The database tests run the real rules in memory, so no database service
+      # is needed here.
+      - name: Test
+        run: pnpm test
+
+      - name: Unused code
+        run: pnpm unused
+
+      - name: Docs
+        run: pnpm docs:check
+
+      # The build never connects to Supabase. It only needs the values to exist.
+      - name: Build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: not-a-real-key
+          SUPABASE_SECRET_KEY: not-a-real-key
+        run: pnpm build
+
+      - name: Bundle size
+        run: pnpm check:bundle

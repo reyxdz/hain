@@ -55,6 +55,7 @@ apps/web/src/
 packages/core/src/      request validation, price calculation, money format and themes
 supabase/               database, order status and security rules, sample data
 tests/                  database tests
+scripts/                checks and tools for this repository
 ```
 
 ## Payments

@@ -1,16 +1,33 @@
 {
   "name": "hain",
+  "version": "0.1.0",
   "private": true,
+  "description": "Hain: QR table ordering for restaurants in the Philippines",
   "type": "module",
   "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "pnpm --filter @hain/web dev",
-    "check": "biome check . && tsc && pnpm --filter @hain/web types && pnpm test && knip",
+    "setup": "pnpm install && pnpm setup:env && pnpm hooks:install",
+    "setup:env": "node scripts/setup-env.mjs",
+    "hooks:install": "node scripts/install-git-hooks.mjs",
+    "db:up": "supabase start",
+    "db:down": "supabase stop",
+    "db:reset": "supabase db reset",
     "db:types": "supabase gen types --local --schema public > apps/web/src/server/db.types.ts",
-    "test": "node --test \"packages/**/*.test.ts\" \"tests/**/*.test.ts\""
+    "dev": "pnpm --filter @hain/web dev",
+    "build": "pnpm --filter @hain/web build",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm unused && pnpm docs:check",
+    "lint": "biome check .",
+    "typecheck": "tsc && pnpm --filter @hain/web types",
+    "test": "node --test \"packages/**/*.test.ts\" \"tests/**/*.test.ts\" \"scripts/*.test.mjs\"",
+    "unused": "knip",
+    "docs:check": "node scripts/check-doc-links.mjs && node scripts/check-plan-status.mjs",
+    "check:commits": "node scripts/check-commit-msg.mjs --range origin/main..HEAD",
+    "check:pr": "node scripts/check-pr.mjs",
+    "check:bundle": "node scripts/check-bundle-size.mjs",
+    "screenshot": "node scripts/screenshot.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

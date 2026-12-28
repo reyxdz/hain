@@ -1,0 +1,28 @@
+#!/bin/sh
+#
+# Runs every check before anything leaves this machine. It is early warning, not
+# the gate: `git push --no-verify` skips it, and the `main` rules on GitHub
+# require CI to pass anyway (ADR 0008).
+
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+
+# Deleting a remote branch pushes nothing to check.
+zero=0000000000000000000000000000000000000000
+pushing=0
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+  [ "$local_sha" != "$zero" ] && pushing=1
+done
+[ "$pushing" = 0 ] && exit 0
+
+if ! command -v pnpm >/dev/null 2>&1 || [ ! -d "$root/node_modules" ]; then
+  echo "pre-push: pnpm or the dependencies are missing (run pnpm run setup). CI will run the checks." >&2
+  exit 0
+fi
+
+cd "$root" || exit 1
+echo "pre-push: pnpm check" >&2
+if ! output=$(pnpm --silent check 2>&1); then
+  echo "$output" >&2
+  echo "pre-push: \`pnpm check\` failed. Push refused." >&2
+  exit 1
+fi

@@ -1,0 +1,15 @@
+#!/bin/sh
+#
+# Blocks a commit that credits an AI tool, in its message or as its author.
+#
+# `pnpm run setup` points core.hooksPath here. A clone that never ran setup has
+# no hook, which is why CI runs the same check.
+
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "commit-msg: node not found, skipping the check. CI will run it." >&2
+  exit 0
+fi
+
+exec node "$root/scripts/check-commit-msg.mjs" "$1"

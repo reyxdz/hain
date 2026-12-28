@@ -1,5 +1,5 @@
 -- Restaurants, menus and orders. Every restaurant's rows are kept apart by Row Level Security.
--- Rules explained in docs/architecture/multi-tenancy.md and order-lifecycle.md.
+-- Rules explained in docs/explanation/multi-tenancy.md and order-lifecycle.md.
 
 create type staff_role as enum ('owner', 'cashier', 'kitchen');
 create type handover as enum ('table', 'number');

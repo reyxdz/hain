@@ -1,0 +1,12 @@
+# Text is stored and checked out with LF everywhere, so a file edited on Windows
+# does not show as fully rewritten, and shell scripts run on Linux.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+
+# Generated. Collapsed in pull requests, so reviews show real changes.
+pnpm-lock.yaml linguist-generated=true -diff
+apps/web/src/server/db.types.ts linguist-generated=true
