@@ -11,10 +11,10 @@ Every change is audited before it merges. That is slow when a pull request arriv
 
 **Rules on `main`**, in two sets, because GitHub lets people skip a whole set or none of it:
 
-| Rules                                                                                                                              | Who can skip them                      |
-| ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| A pull request is required, comments are resolved, `check` and `pr-audit` pass on an up-to-date branch, no force-push, no deletion | Nobody                                 |
-| Only reyxdz updates the branch, the code owner approves, and squash is the only way to merge                                       | Repository admin, which is only reyxdz |
+| Rules                                                                                                                                                               | Who can skip them                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| A pull request is required, comments are resolved, `check` and `pr-audit` pass on an up-to-date branch, squash is the only way to merge, no force-push, no deletion | Nobody                                 |
+| Only reyxdz updates the branch, and the code owner approves                                                                                                         | Repository admin, which is only reyxdz |
 
 So reyxdz's own pull requests skip the approval they can't give themselves, but never the checks.
 
