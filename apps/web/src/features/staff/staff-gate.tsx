@@ -1,5 +1,6 @@
 "use client";
 
+import { lightTheme } from "@hain/core";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { HainLogo } from "@/components/hain-logo";
 import { Button } from "@/components/ui/button";
@@ -42,8 +43,13 @@ export function StaffGate({ children }: { children: ReactNode }) {
 
   if (userId === null) return <SignIn />;
   if (staff && userId) {
+    const { main_color, second_color } = staff.restaurant;
     const refresh = async () => setStaff(await getMembership(userId));
-    return <StaffContext value={{ ...staff, refresh }}>{children}</StaffContext>;
+    return (
+      <StaffContext value={{ ...staff, refresh }}>
+        <div style={lightTheme({ main: main_color, second: second_color })}>{children}</div>
+      </StaffContext>
+    );
   }
   if (hasFailed) {
     return (
@@ -72,7 +78,7 @@ export function StaffGate({ children }: { children: ReactNode }) {
 
 type NoticeProps = { title: string; children: ReactNode; action: string; onAction: () => void };
 
-function Notice({ title, children, action, onAction }: NoticeProps) {
+export function Notice({ title, children, action, onAction }: NoticeProps) {
   return (
     <main className="mx-auto grid min-h-dvh max-w-sm animate-rise content-center gap-4 p-6 text-center">
       <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>

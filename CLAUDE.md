@@ -34,7 +34,7 @@ Simple enough to use without training. Modern, professional, premium.
 - Plain words. No jargon, no error codes. Every error says what to do next.
 - Touch targets are at least 48 px on staff screens and 44 px on customer screens.
 - Every screen has designed loading, empty and error states.
-- Customer screens use the restaurant's logo and accent color. Staff screens use the Hain brand.
+- Customer and staff screens use the restaurant's own theme, two colors that come from its logo. Use the color variables, never fixed colors. `packages/core/src/theme.ts` keeps every theme readable. Before sign-in, screens use the Hain brand, and the Hain mark keeps its own colors.
 - Hain colors: Dahon `#0F3D2E`, Mangga `#F2B632`, Pandan `#EDF3E8`, Gabi `#0C231B`. Logo type is Marcellus, everything else is Onest.
 
 ## Motion

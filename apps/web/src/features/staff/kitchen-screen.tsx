@@ -1,5 +1,6 @@
 "use client";
 
+import { darkTheme } from "@hain/core";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { setOrderStatus } from "./api";
@@ -31,7 +32,10 @@ export function KitchenScreen() {
   }, [orders, chime]);
 
   return (
-    <div data-theme="dark">
+    <div
+      data-theme="dark"
+      style={darkTheme({ main: restaurant.main_color, second: restaurant.second_color })}
+    >
       <StaffShell problem={problem} isLoading={isLoading}>
         {isMuted && (
           <p className="mb-5 rounded-3xl bg-accent p-5 text-center text-xl font-semibold text-on-accent">

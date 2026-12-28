@@ -1,8 +1,12 @@
 -- Two sample restaurants for development and tests. Fictional.
 
-insert into restaurants (id, slug, name, accent_color, handover, is_vat_registered) values
-  ('a0000000-0000-4000-8000-000000000000', 'kape-alon', 'Kape Alon', '#1F4E5F', 'table', true),
-  ('b0000000-0000-4000-8000-000000000000', 'manok-sa-kanto', 'Manok sa Kanto', '#C2410C', 'number', false);
+insert into restaurants (id, slug, name, main_color, second_color, logo_path, cover_path, handover, is_vat_registered) values
+  ('a0000000-0000-4000-8000-000000000000', 'kape-alon', 'Kape Alon', '#1F4E5F', '#E2703A',
+   'a0000000-0000-4000-8000-000000000000/a4000000-0000-4000-8000-000000000001.png',
+   'a0000000-0000-4000-8000-000000000000/a4000000-0000-4000-8000-000000000002.jpg', 'table', true),
+  ('b0000000-0000-4000-8000-000000000000', 'manok-sa-kanto', 'Manok sa Kanto', '#C2281D', '#F4A62A',
+   'b0000000-0000-4000-8000-000000000000/b4000000-0000-4000-8000-000000000001.png',
+   null, 'number', false);
 
 insert into dining_tables (restaurant_id, label)
 select r.id, n::text from restaurants r, generate_series(1, 8) n;
@@ -14,7 +18,7 @@ insert into menu_categories (id, restaurant_id, name, position) values
   ('b1000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000000', 'Drinks', 2);
 
 -- Photos are from Pexels, free to use without credit. In the order used below: pexels.com/photo/
--- 34609678, 7855564, 35630517, 41290001, 27953852, 30355484 and 33107436.
+-- 34609678, 7855564, 35630517, 41290001, 27953852, 30355484 and 33107436. The cover is 40357090.
 insert into menu_items (id, restaurant_id, category_id, name, description, price_centavos, is_sold_out, position, photo_url) values
   ('a2000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000000', 'a1000000-0000-4000-8000-000000000001', 'Spanish latte', 'Espresso, milk and condensed milk', 16500, false, 1, '/samples/spanish-latte.jpg'),
   ('a2000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000000', 'a1000000-0000-4000-8000-000000000001', 'Americano', 'Double espresso and water', 12000, false, 2, '/samples/americano.jpg'),

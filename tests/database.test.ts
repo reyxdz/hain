@@ -341,6 +341,11 @@ test("owners can only add photos to their own restaurant", async () => {
   await assert.rejects(upload("guest", A), /permission denied/);
 });
 
+test("a restaurant without a logo takes no orders", async () => {
+  await db.query("update restaurants set logo_path = null where id = $1", [A]);
+  await assert.rejects(placeOrder(), /not open/);
+});
+
 test("a logo can only be a file in the restaurant's own folder", async () => {
   const setLogo = (path: string) =>
     as("ownerA", "update restaurants set logo_path = $1 where id = $2", [path, A]);

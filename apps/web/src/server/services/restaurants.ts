@@ -6,9 +6,11 @@ import { db } from "../db";
 export const getRestaurant = cache(async (slug: string) => {
   const { data } = await db
     .from("restaurants")
-    .select("id, slug, name, accent_color, logo_path, handover")
+    .select("id, slug, name, main_color, second_color, logo_path, cover_path, handover")
     .eq("slug", slug)
     .eq("is_active", true)
+    // Not open until the owner has added a logo.
+    .not("logo_path", "is", null)
     .maybeSingle()
     .throwOnError();
   return data;
@@ -21,6 +23,7 @@ export async function getTable(code: string) {
     .eq("code", code)
     .eq("is_active", true)
     .eq("restaurants.is_active", true)
+    .not("restaurants.logo_path", "is", null)
     .maybeSingle()
     .throwOnError();
   return data;

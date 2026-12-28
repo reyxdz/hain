@@ -35,7 +35,7 @@ flowchart LR
 | `/r/<slug>`               | The installed app's home. It asks the guest to scan their table                                                                       |
 | `/staff`                  | Staff sign in, then go to `/staff/cashier` or `/staff/kitchen`. Owners also have `/staff/menu`, `/staff/tables` and `/staff/settings` |
 
-Each restaurant is its own installable app, with its own name, color and icon.
+Each restaurant is its own installable app, with its own name, colors and icon.
 We use paths instead of `cafename.<our-domain>` because they work without a domain or DNS setup.
 
 A table's QR code holds the web address it was made on. **Print codes for a real restaurant only after the final domain is live**, because changing it later means printing them all again.
@@ -52,7 +52,7 @@ apps/web/src/
   features/             UI grouped by feature
   components/           shared pieces; basic controls are in components/ui
   server/               the real work: reading menus, placing orders, payments
-packages/core/src/      request validation, price calculation and money format
+packages/core/src/      request validation, price calculation, money format and themes
 supabase/               database, order status and security rules, sample data
 tests/                  database tests
 ```

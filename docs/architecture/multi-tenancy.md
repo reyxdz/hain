@@ -13,7 +13,7 @@ Every table that holds restaurant data has a required `restaurant_id`. The datab
 - Row Level Security is on for every table. Staff can only reach rows where they have a membership.
 - Staff screens talk to the database directly with the staff member's own login, so these rules always apply.
 - Live order updates follow the same security rules.
-- Menu photos and logos are public. Only the owner can add or delete them, inside their restaurant's own folder.
+- Menu photos, cover photos and logos are public. Only the owner can add or delete them, inside their restaurant's own folder.
 
 | Can do                                | Owner | Cashier | Kitchen |
 | ------------------------------------- | ----- | ------- | ------- |
@@ -26,6 +26,7 @@ Every table that holds restaurant data has a required `restaurant_id`. The datab
 
 Guests have no login, so they never talk to the database directly. They go through our API.
 
+- A restaurant without a logo isn't open yet. Its pages can't be found, and the database refuses its orders.
 - The table code in the QR link is long and random. The server uses it to find the table **and** the restaurant. It never accepts a `restaurant_id` from the phone.
 - An owner can replace a table's code at any time, which disables the old one.
 - The order status link also has a long random code, so nobody can view other orders by guessing order 043.

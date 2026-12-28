@@ -1,7 +1,6 @@
+import { lightTheme } from "@hain/core";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
-import { textColorOn } from "@/components/text-color-on";
 import { getRestaurant } from "@/server/services/restaurants";
 
 export async function generateMetadata({ params }: LayoutProps<"/r/[slug]">): Promise<Metadata> {
@@ -20,16 +19,12 @@ export async function generateMetadata({ params }: LayoutProps<"/r/[slug]">): Pr
 
 export async function generateViewport({ params }: LayoutProps<"/r/[slug]">): Promise<Viewport> {
   const restaurant = await getRestaurant((await params).slug);
-  return { themeColor: restaurant?.accent_color, viewportFit: "cover" };
+  return { themeColor: restaurant?.main_color, viewportFit: "cover" };
 }
 
 export default async function RestaurantLayout({ children, params }: LayoutProps<"/r/[slug]">) {
   const restaurant = await getRestaurant((await params).slug);
   if (!restaurant) notFound();
-  const accent = restaurant.accent_color;
-  return (
-    <div style={{ "--accent": accent, "--on-accent": textColorOn(accent) } as CSSProperties}>
-      {children}
-    </div>
-  );
+  const theme = { main: restaurant.main_color, second: restaurant.second_color };
+  return <div style={lightTheme(theme)}>{children}</div>;
 }

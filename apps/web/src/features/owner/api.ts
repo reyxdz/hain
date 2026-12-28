@@ -54,13 +54,18 @@ async function upload(path: string, file: Blob) {
 export const uploadPhoto = async (restaurantId: string, photo: Blob) =>
   photoUrl(await upload(`${restaurantId}/${crypto.randomUUID()}.jpg`, photo));
 
-/** Returns the logo's place in the photo storage. */
+/** These two return the file's place in the photo storage. */
 export const uploadLogo = (restaurantId: string, logo: Blob) =>
   upload(`${restaurantId}/${crypto.randomUUID()}.png`, logo);
+export const uploadCover = (restaurantId: string, cover: Blob) =>
+  upload(`${restaurantId}/${crypto.randomUUID()}.jpg`, cover);
 
 /** A photo left behind does no harm, so a failure here is ignored. */
 export async function deletePhoto(url: string | null) {
-  const path = url?.split("/photos/")[1];
+  await deleteFile(url?.split("/photos/")[1]);
+}
+
+export async function deleteFile(path: string | null | undefined) {
   if (path) await photos().remove([path]);
 }
 
@@ -97,10 +102,6 @@ export async function updateTable(
 
 export async function saveSettings(restaurantId: string, changes: TablesUpdate<"restaurants">) {
   await supabase.from("restaurants").update(changes).eq("id", restaurantId).throwOnError();
-}
-
-export async function deleteLogo(path: string) {
-  await photos().remove([path]);
 }
 
 export type StaffLogin = Awaited<ReturnType<typeof getLogins>>[number];

@@ -217,14 +217,14 @@ isOneToOne: false
                   ]
                 },"restaurants": {
                   Row: {
-                    "accent_color": string,"handover": Database["public"]['Enums']["handover"],"id": string,"is_active": boolean,"is_vat_registered": boolean,"logo_path": string | null,"name": string,"slug": string
+                    "cover_path": string | null,"main_color": string,"second_color": string,"handover": Database["public"]['Enums']["handover"],"id": string,"is_active": boolean,"is_vat_registered": boolean,"logo_path": string | null,"name": string,"slug": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent_color"?: string,"handover"?: Database["public"]['Enums']["handover"],"id"?: string,"is_active"?: boolean,"is_vat_registered": boolean,"logo_path"?: string | null,"name": string,"slug": string
+                    "cover_path"?: string | null,"main_color"?: string,"second_color"?: string,"handover"?: Database["public"]['Enums']["handover"],"id"?: string,"is_active"?: boolean,"is_vat_registered": boolean,"logo_path"?: string | null,"name": string,"slug": string
                   }
                   Update: {
-                    "accent_color"?: string,"handover"?: Database["public"]['Enums']["handover"],"id"?: string,"is_active"?: boolean,"is_vat_registered"?: boolean,"logo_path"?: string | null,"name"?: string,"slug"?: string
+                    "cover_path"?: string | null,"main_color"?: string,"second_color"?: string,"handover"?: Database["public"]['Enums']["handover"],"id"?: string,"is_active"?: boolean,"is_vat_registered"?: boolean,"logo_path"?: string | null,"name"?: string,"slug"?: string
                   }
                   Relationships: [
                     

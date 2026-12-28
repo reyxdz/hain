@@ -1,13 +1,13 @@
+import { textColorOn } from "@hain/core";
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
-import { textColorOn } from "@/components/text-color-on";
 import { getLogo, getRestaurant } from "@/server/services/restaurants";
 
 /** The home screen icon: the restaurant's logo, or its first letter. */
 export async function GET(_: Request, { params }: RouteContext<"/r/[slug]/app-icon">) {
   const restaurant = await getRestaurant((await params).slug);
   if (!restaurant) notFound();
-  const { name, logo_path, accent_color } = restaurant;
+  const { name, logo_path, main_color } = restaurant;
   const logo = await getLogo(logo_path);
   return new ImageResponse(
     <div
@@ -18,8 +18,8 @@ export async function GET(_: Request, { params }: RouteContext<"/r/[slug]/app-ic
         width: "100%",
         height: "100%",
         fontSize: 300,
-        background: logo ? "#ffffff" : accent_color,
-        color: textColorOn(accent_color),
+        background: logo ? "#ffffff" : main_color,
+        color: textColorOn(main_color),
       }}
     >
       {/* biome-ignore lint/performance/noImgElement: next/image does not work inside generated images. */}

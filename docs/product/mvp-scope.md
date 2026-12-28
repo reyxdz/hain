@@ -36,7 +36,10 @@ Any food business in the Philippines where guests order at a table or counter: c
 
 - Edit the menu, prices and photos
 - Create tables and download their QR codes
-- Set the logo, accent color and staff logins
+- Finish a short setup before the restaurant opens. The logo is required
+- Pick one of three themes made from the logo's colors, or any two colors, with a live preview of the guest and staff screens
+- Add a cover photo to the top of the menu (optional)
+- Set staff logins
 - Choose how food is handed over: **bring to table** or **call the order number**
 
 ## Not in version 1

@@ -10,11 +10,16 @@
   --color-ground: var(--ground);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-second: var(--second);
+  --color-on-second: var(--on-second);
+  --color-mark: var(--mark);
+  --color-on-mark: var(--on-mark);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-rise: rise 300ms var(--ease-out) backwards;
   --animate-bump: bump 250ms var(--ease-out);
 }
 
+/* The Hain brand. Each restaurant's own theme replaces these: see packages/core/src/theme.ts. */
 :root {
   --accent: #0f3d2e;
   --on-accent: #fff;
@@ -28,17 +33,10 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --accent: #f2b632;
-  --on-accent: #0c231b;
-  --surface: #16342a;
   --logo: #fff;
-  --ink: #fff;
-  --soft: #b4c6bd;
-  --line: #2c4d41;
-  --ground: #0c231b;
 }
 html:has([data-theme="dark"]) {
-  background: #0c231b;
+  background: #141414;
 }
 
 @keyframes rise {

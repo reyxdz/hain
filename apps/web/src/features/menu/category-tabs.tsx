@@ -48,7 +48,7 @@ export function CategoryTabs({ categories }: { categories: MenuCategory[] }) {
             setCurrentId(id);
             document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior() });
           }}
-          className="flex min-h-11 shrink-0 items-center rounded-full bg-ground px-5 font-semibold transition-colors duration-200 aria-[current]:bg-accent aria-[current]:text-on-accent"
+          className="flex min-h-11 shrink-0 items-center rounded-full bg-ground px-5 font-semibold transition-colors duration-200 aria-[current]:bg-second aria-[current]:text-on-second"
         >
           {name}
         </a>

@@ -1,8 +1,8 @@
+import { textColorOn } from "@hain/core";
 import { encode } from "uqr";
 import { tableName } from "@/components/table-name";
-import { textColorOn } from "@/components/text-color-on";
 
-type Restaurant = { slug: string; name: string; accent_color: string };
+type Restaurant = { slug: string; name: string; main_color: string };
 type Table = { label: string; code: string };
 
 const WIDTH = 1200;
@@ -28,9 +28,9 @@ export async function drawTableCard(restaurant: Restaurant, table: Table) {
     context.fillText(text, WIDTH / 2, y);
   }
 
-  context.fillStyle = restaurant.accent_color;
+  context.fillStyle = restaurant.main_color;
   context.fillRect(0, 0, WIDTH, HEIGHT);
-  context.fillStyle = textColorOn(restaurant.accent_color);
+  context.fillStyle = textColorOn(restaurant.main_color);
   context.textAlign = "center";
   write(restaurant.name, 150, 68);
   write("Scan to order", 310, 140);

@@ -13,9 +13,12 @@ create table restaurants (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]([a-z0-9-]{0,40}[a-z0-9])?$'),
   name text not null check (name <> ''),
-  accent_color text not null default '#0F3D2E' check (accent_color ~ '^#[0-9A-Fa-f]{6}$'),
-  -- A file in the restaurant's own photo folder. Never a web address, because our server reads it.
+  main_color text not null default '#0F3D2E' check (main_color ~ '^#[0-9A-Fa-f]{6}$'),
+  second_color text not null default '#F2B632' check (second_color ~ '^#[0-9A-Fa-f]{6}$'),
+  -- Files in the restaurant's own photo folder. Never web addresses, because our server reads them.
+  -- Guests can't order until the owner has added a logo.
   logo_path text check (logo_path ~ ('^' || id || '/[0-9a-f-]{36}\.png$')),
+  cover_path text check (cover_path ~ ('^' || id || '/[0-9a-f-]{36}\.jpg$')),
   handover handover not null default 'table',
   -- Changes how senior and PWD discounts are calculated, so it has no default.
   is_vat_registered boolean not null,
@@ -158,7 +161,7 @@ $$;
 revoke all on all tables in schema public from anon, authenticated;
 grant select on all tables in schema public to authenticated;
 grant all on all tables in schema public to service_role;
-grant update (name, accent_color, logo_path, handover, is_vat_registered) on restaurants to authenticated;
+grant update (name, main_color, second_color, logo_path, cover_path, handover, is_vat_registered) on restaurants to authenticated;
 grant insert, update, delete on dining_tables, menu_categories, menu_items, option_groups, options to authenticated;
 
 do $$
@@ -200,8 +203,8 @@ declare
   v_date date := (now() at time zone 'Asia/Manila' - interval '4 hours')::date;
 begin
   -- One order at a time per restaurant, so numbers never repeat.
-  perform from public.restaurants where id = p_restaurant_id and is_active for no key update;
-  if not found then raise exception 'restaurant is not active'; end if;
+  perform from public.restaurants where id = p_restaurant_id and is_active and logo_path is not null for no key update;
+  if not found then raise exception 'restaurant is not open'; end if;
 
   select * into v_order from public.orders
   where restaurant_id = p_restaurant_id and checkout_key = p_checkout_key;

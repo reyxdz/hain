@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { photoUrl } from "@/components/photo-url";
 import { Menu } from "@/features/menu/menu";
 import { acceptsOnlinePayment } from "@/server/payments";
 import { getMenu, getRestaurant, getTable } from "@/server/services/restaurants";
@@ -16,7 +17,8 @@ export default async function TablePage({ params }: PageProps<"/r/[slug]/t/[tabl
     <Menu
       slug={slug}
       restaurantName={restaurant.name}
-      logoPath={restaurant.logo_path}
+      logo={restaurant.logo_path && photoUrl(restaurant.logo_path)}
+      cover={restaurant.cover_path && photoUrl(restaurant.cover_path)}
       tableLabel={table.label}
       tableCode={tableCode}
       categories={await getMenu(restaurant.id)}

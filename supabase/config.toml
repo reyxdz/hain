@@ -9,3 +9,10 @@ sql_paths = ["./seed.sql", "./seed-staff.sql"]
 [auth]
 # Only owners add logins, through our server. Set the same in the online project.
 enable_signup = false
+
+# The sample restaurants' logos and cover photo.
+[storage.buckets.photos]
+public = true
+file_size_limit = "2MB"
+allowed_mime_types = ["image/jpeg", "image/png"]
+objects_path = "./photos"

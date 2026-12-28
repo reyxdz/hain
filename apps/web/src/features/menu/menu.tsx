@@ -2,9 +2,6 @@
 
 import { formatPeso, type OrderRequestItem } from "@hain/core";
 import { useEffect, useRef, useState } from "react";
-import { photoUrl } from "@/components/photo-url";
-import { RestaurantLogo } from "@/components/restaurant-logo";
-import { tableName } from "@/components/table-name";
 import { Sheet, useSheet } from "@/components/ui/sheet";
 import type { MenuCategory, MenuEntry } from "@/server/services/restaurants";
 import { LastOrderLink } from "../orders/last-order";
@@ -13,12 +10,14 @@ import { CategoryTabs } from "./category-tabs";
 import { flyToCart } from "./fly-to-cart";
 import { ItemForm } from "./item-form";
 import { ItemPhoto } from "./item-photo";
+import { MenuHeader } from "./menu-header";
 import { CART_HASH, priceCart, useCart } from "./use-cart";
 
 type Props = {
   slug: string;
   restaurantName: string;
-  logoPath: string | null;
+  logo: string | null;
+  cover: string | null;
   tableLabel: string;
   tableCode: string;
   categories: MenuCategory[];
@@ -28,7 +27,8 @@ type Props = {
 export function Menu({
   slug,
   restaurantName,
-  logoPath,
+  logo,
+  cover,
   tableLabel,
   tableCode,
   categories,
@@ -71,17 +71,7 @@ export function Menu({
 
   return (
     <div className="pb-32">
-      <header className="bg-accent pt-[max(2rem,env(safe-area-inset-top))] pb-14 text-on-accent">
-        <div className="mx-auto flex max-w-[30rem] items-center gap-4 px-5 md:max-w-4xl">
-          {logoPath && <RestaurantLogo src={photoUrl(logoPath)} />}
-          <div className="min-w-0">
-            <p className="text-lg">{tableName(tableLabel)}</p>
-            <h1 className="mt-1 text-4xl font-semibold tracking-tight break-words">
-              {restaurantName}
-            </h1>
-          </div>
-        </div>
-      </header>
+      <MenuHeader name={restaurantName} tableLabel={tableLabel} logo={logo} cover={cover} />
 
       <main className="relative mx-auto -mt-7 max-w-[30rem] rounded-t-[1.75rem] bg-surface pt-2 md:max-w-4xl">
         <LastOrderLink slug={slug} />
@@ -133,7 +123,7 @@ export function Menu({
           >
             <span
               key={count}
-              className="grid size-9 animate-bump place-items-center rounded-full bg-on-accent text-accent"
+              className="grid size-9 animate-bump place-items-center rounded-full bg-mark text-on-mark"
             >
               {count}
             </span>

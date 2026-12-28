@@ -55,7 +55,7 @@ export default async function OrderPage({ params }: PageProps<"/r/[slug]/orders/
                   className="h-2 flex-1 overflow-hidden rounded-full bg-on-accent/25"
                 >
                   <span
-                    className="block h-full origin-left rounded-full bg-on-accent transition-transform duration-300"
+                    className="block h-full origin-left rounded-full bg-mark transition-transform duration-300"
                     style={{ transform: `scaleX(${index < stepsDone ? 1 : 0})` }}
                   />
                 </span>
